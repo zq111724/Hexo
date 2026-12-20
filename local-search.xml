@@ -4,6 +4,78 @@
   
   
   <entry>
+    <title>TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models</title>
+    <link href="/Hexo/TTB/"/>
+    <url>/Hexo/TTB/</url>
+    
+    <content type="html"><![CDATA[<figure><img src="/Hexo/TTB/Figures/Figure_01.jpg" alt="Figure 1" /><figcaption aria-hidden="true">Figure 1</figcaption></figure><p><a href="/Hexo/TTB_Full/">阅读完整精读报告</a></p><!-- PAPER-METADATA BEGIN --><p><strong>论文版本：</strong>arXiv:2611.17331v1（2026-11-12）；核验时为最新版（2026-12-21）。</p><p><strong>官方资源：</strong> <ahref="https://arxiv.org/abs/2611.17331">arXiv</a> | <ahref="https://arxiv.org/pdf/2611.17331v1">PDF</a> | <ahref="https://test-time-baking.github.io/">Project Page</a> | <ahref="https://github.com/NVlabs/DVSM">Code</a> | <ahref="https://huggingface.co/nvidia/DVSM">Model</a> | <ahref="https://huggingface.co/spaces/nvidia/DVSM">Demo</a></p><!-- PAPER-METADATA END --><h2 id="倍加速为什么第一帧还要多等-4-秒">23 倍加速，为什么第一帧还要多等4 秒？</h2><p>假设你已经拍了 64张照片，也知道每张照片的相机位姿和内参。现在想在这个场景里移动一台虚拟相机。你可以只要一张照片，也可以沿一条轨迹连续渲染100 帧。这两个需求会改变你对同一个模型的评价。</p><p>在 DL3DV 主实验中，作者把这一档分辨率称为 960p。DVSM 要用约 60秒准备场景，之后每秒渲染 1 帧。TTB 用约 65 秒准备场景，之后每秒渲染 23帧。<strong>首帧要等约 65 秒，反而比 DVSM 的 61 秒慢。渲染 100帧时，总时间则从 160 秒降到了约 69.3 秒。</strong> 这是按论文表 1推算的表 15 结果。图 1 右边绿色点的纵坐标只描述准备完成后的吞吐量。</p><p>这五秒额外准备时间用在哪里？想象移动相机观察一扇窗户。窗框在不同照片中可能被树枝挡住不同部分。DVSM允许新视角的每个图块在多张照片的特征中逐一寻找有用证据。照片越多，检索越贵。</p><p>TTB 把工作重新分成三步。</p><ol type="1"><li><strong>先在已有照片之间交换信息。</strong>让跨视图注意力产生包含其他视角线索的特征，作为写入场景时的监督。</li><li><strong>在已知机位上练习一次未来的查询。</strong>给同一台相机准备两份输入，一份能看到照片、负责给出目标，另一份只能看到相机、负责学习怎样查询。</li><li><strong>把场景写进每层的小网络。</strong>移动到新机位后，每层都用这组场景专属参数算出需要的特征，省去逐条查询照片缓存的步骤。</li></ol><p>这就是标题里的<em>Baking</em>。真正困难的地方在于，原来可以随查询变化而重新组合的多张照片，现在要靠有限的一组参数反复回答。</p><h2 id="要学的是哪一种对应关系">要学的是哪一种对应关系？</h2><h3 id="从像素到射线">从像素到射线</h3><p>新视图合成的输入是照片<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>、相机位姿<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>和内参<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>。给定目标相机<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P&#39;,K&#39;)</annotation></semantics></math>，先建立场景状态<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，再回归新图像：</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">S=\mathrm{Recon}(I,P,K),\qquad\bar I=\mathrm{Rend}(P&#39;,K&#39;,S).</annotation></semantics></math></p><p>这里的场景可以保存在神经网络内部，无须先输出一个可供传统渲染器调用的三维网格。相机信息仍然不可少。每个像素对应一条射线，用起点<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>和单位方向<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>构成六维表示<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>×</mo><mi>d</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(o\times d,d)</annotation></semantics></math>。只保留方向会混淆从不同位置出发的平行射线；叉积项补充了直线的位置。</p><p>模型把相邻像素的射线组成图块，线性投影到特征空间。记射线块嵌入为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A(P,K)</annotation></semantics></math>，照片块嵌入为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">B(I)</annotation></semantics></math>，层归一化为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><annotation encoding="application/x-tex">\mathrm{LN}</annotation></semantics></math>。同一相机产生两条上下文流，目标相机产生第三条流：</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>G</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>R</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>Q</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}G_0 &amp;= \mathrm{LN}\big(A(P,K)+B(I)\big),\\R_0 &amp;= \mathrm{LN}\big(A(P,K)\big),\\Q_0 &amp;= \mathrm{LN}\big(A(P&#39;,K&#39;)\big).\end{aligned}</annotation></semantics></math></p><p>如果写入时让快权重网络直接用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>做查询，它就可能靠照片里的颜色或纹理找到答案。等到相机移到新位置，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>起初只有射线信息，先前依赖的图像线索就消失了。这就是写入与读取之间的<strong>模态失配</strong>。</p><p>TTB把同一机位的两条流配成一对。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>保留照片，负责提供监督。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>只从相机信息出发，充当拟合时的输入。这样，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>与未来的<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>在起点上能用的线索相同。经过第一个解码块的快权重读取后，两者都可以带上这个场景的外观信息。</p><figure><img src="/Hexo/TTB/Figures/Figure_02.jpg"alt="Figure 2 — 从键值绑定到注意力目标，再到相机输入配对" /><figcaption aria-hidden="true">Figure 2 —从键值绑定到注意力目标，再到相机输入配对</figcaption></figure><p>图 2从左到右拆开了两个问题。先看上排箭头，比较写进去的内容；再看下排，比较负责查询的特征。前两列在第一块中仍可见明显分离的红蓝点，右列较早出现重叠。这里画的是t-SNE 降维结果，只能提供直观线索，不能证明原始高维分布完全相同。</p><h3 id="为什么还要保留注意力">为什么还要保留注意力？</h3><p>测试时训练层（TTT）把多层感知机的参数当作能随当前场景更新的记忆，称为快权重。经典的键值绑定让网络从输入特征<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>的一份投影预测另一份投影。把学习规则写成一步更新：</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>+</mo></msup><mo>=</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mi>k</mi></msub><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta^+=\theta-\eta\nabla_\theta\mathcal L\big(f_\theta(W_k X),Y\big).</annotation></semantics></math></p><p>当<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mi>W</mi><mi>v</mi></msub><mi>X</mi></mrow><annotation encoding="application/x-tex">Y=W_vX</annotation></semantics></math>时，模型主要学习把键和对应的值关联起来。TTB允许把目标换成另一个计算过程的输出<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(X^*)</annotation></semantics></math>。如果<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>*</mo></msup><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">X^*=X</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>恰好是原来的值投影，且其余优化条件相同，就退回上面的键值绑定。</p><p>这个差别可以用一个简化的线性例子理解。设网络是矩阵<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>，从零开始，对键<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>i</mi></msub><annotation encoding="application/x-tex">k_i</annotation></semantics></math>与目标<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>的半平方误差求和。因为每一项对矩阵的梯度是<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><msub><mi>k</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mi>k</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">(Mk_i-y_i)k_i^\top</annotation></semantics></math>，更新一步后，查询<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>得到</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mo>+</mo></msup><mi>q</mi><mo>=</mo><mi>η</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>k</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">M^+q=\eta\sum_i y_i(k_i^\top q).</annotation></semantics></math></p><p>如果某个键与查询非常相似，它对应的目标就会强烈影响输出。问题在于，<strong>这个目标在写入前究竟看过多少张照片？</strong>让<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>先做跨视图注意力，目标就有机会包含其他视角看见的窗框。即使查询主要命中一个键，仍有机会读到多个视角的线索。</p><p>这个线性例子还揭示了容量问题。若两个单位键的内积是 0.9，目标分别是 1和 −1，步长取 1，一次更新后在第一个键上只能读到<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.9</mn><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">1-0.9=0.1</annotation></semantics></math>。相似的键写入相反目标，彼此会抵消。实际TTB用非线性网络与多步优化，这个例子只解释写入冲突，不能预测模型的具体误差。</p><figure><img src="/Hexo/TTB/Figures/Figure_04.jpg"alt="Figure 4 — 按影响大小排序的上下文视角贡献" /><figcaption aria-hidden="true">Figure 4 —按影响大小排序的上下文视角贡献</figcaption></figure><p>图 4 在第 7 块用 16张输入做了一项检查。对每个输出位置，把各输入图像的梯度显著性从高到低排列，然后按名次平均。换成跨视图目标后，排名第一的贡献从约16% 降至约 13%，第 8–11名的贡献变大。这和信息来源更分散的解释一致。每个位置的第一名可能来自不同相机，梯度大小也不能直接代替删掉一张照片的实验。</p><h2 id="沿着一个解码块看写入与读取">沿着一个解码块看写入与读取</h2><figure><img src="/Hexo/TTB/Figures/Figure_03.jpg"alt="Figure 3 — 重建时更新逐层快权重，渲染时复用" /><figcaption aria-hidden="true">Figure 3 —重建时更新逐层快权重，渲染时复用</figcaption></figure><p>看图 3 时先沿上半部分走一遍。论文使用 12 个解码块，特征宽度为768。每一块先做视图内注意力和第一个前馈子层，让图块结合本张图的邻域信息。接下来才是图中央的烘焙过程。</p><h3 id="写入时学习残差">写入时学习残差</h3><p>把进入这个子层的两路特征仍记为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>和<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>。根据式8 和算法 1，先构造</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>X</mi><mo>=</mo><msub><mi>W</mi><mi>k</mi></msub><mi>R</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>Y</mi><mo>=</mo><msub><mi>W</mi><mi>v</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">O=\mathrm{CrossAttn}(G),\qquadX=W_kR,\qquadY=W_v(O-R).</annotation></semantics></math></p><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>汇合多视角证据。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>已经带有当前相机和前面各层的特征，模型要补上它与目标之间的差值。若两者已有相似成分，学习剩下的部分可以降低短短几步内要拟合的难度。这里先求差再投影，不能直接把监督写成原始像素颜色。</p><p>为什么要在一个场景上反复拟合？传统光场（lightfield）把一条射线映射到沿这条射线看到的外观。作者借用这个思路，把每层的快权重网络看成一个<strong>在潜空间里从射线图块特征预测外观特征的函数</strong>。已拍摄的机位提供拟合样本，移到新机位时，网络要把学到的对应关系推广到新的射线。这里拟合的是中间特征的变化量，最终颜色还要经过后续解码。</p><p>既然要拟合一个函数，每次写入后就可以回到这些已知机位，检查预测与目标还差多少，再用误差修正参数。作者因此采用多步均方误差（MSE）拟合。每层从跨场景学习得到的初值<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math>出发，默认更新三步。按算法 1 第 8 行的平方误差记号，更新过程可写为</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mi>t</mi></msub><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>t</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>Y</mi><mo stretchy="true" form="postfix">∥</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>t</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>∇</mi><msub><mi>θ</mi><mi>t</mi></msub></msub><msub><mi mathvariant="script">ℒ</mi><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L_t=\left\|f_{\theta_t}(X)-Y\right\|_2^2,\qquad\theta_{t+1}=\theta_t-\mathrm{Muon}\big(\nabla_{\theta_t}\mathcal L_t\big).</annotation></semantics></math></p><p>论文式（8）给出的是二范数<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>e</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\|e\|_2</annotation></semantics></math>，算法1 第 8 行写的是平方二范数<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>e</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|e\|_2^2</annotation></semantics></math>，其中<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>t</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">e=f_{\theta_t}(X)-Y</annotation></semantics></math>。正文称损失为MSE，按均方误差的定义，还需将上面的平方和除以误差元素个数。</p><p>Muon 对矩阵梯度做近似正交化，模型另为每个词元预测正步长，初始有效值为0.01。快权重网络使用单头 SwiGLU，隐藏宽度 3072。这里的<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>k</mi></msub><mi>R</mi></mrow><annotation encoding="application/x-tex">W_kR</annotation></semantics></math>和下文的<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>k</mi></msub><mi>Q</mi></mrow><annotation encoding="application/x-tex">W_kQ</annotation></semantics></math>都是简写。按附录 A.2，写入和查询共用线性投影，投影后还要经过 SiLU激活和单位长度归一化。</p><p>用更新后的参数求<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>T</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z=f_{\theta_T}(X)</annotation></semantics></math>。算法1 给出两条残差更新：</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>←</mo><mi>G</mi><mo>+</mo><mi>O</mi><mo>+</mo><mi>Z</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mo>←</mo><mi>R</mi><mo>+</mo><mi>Z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">G\leftarrow G+O+Z,\qquad R\leftarrow R+Z.</annotation></semantics></math></p><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>也送回了能看到图像的那条流。于是下一层产生目标时，已经能接触上一层实际写进网络的内容。两条流再分别通过第二个前馈子层。</p><h3id="渲染时只读训练时还要穿过写入步骤求导">渲染时只读，训练时还要穿过写入步骤求导</h3><p>沿图 3下半部分看，新相机在<strong>每个解码块</strong>中依次经过图内注意力、第一个前馈子层、快权重读取和第二个前馈子层。四步都有残差连接，每一步都把子层输出加回该步输入。算法1 第 43行描述的是其中第三步，用本层为这个场景保存的参数更新查询特征：</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>←</mo><mi>Q</mi><mo>+</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>T</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mi>k</mi></msub><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">Q\leftarrow Q+f_{\theta_T}(W_kQ).</annotation></semantics></math></p><p>这一步不需要目标真值，也不用为每个新相机重新优化。所有解码块执行完后，颜色头先用LayerNorm 归一化，再把每个图块线性投影成<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">3p^2</annotation></semantics></math>个值，经 Sigmoid 后重排为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">p\times p</annotation></semantics></math>个 RGB 像素。主模型使用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">p=8</annotation></semantics></math>，因此每个图块输出192 个值。</p><p>训练阶段另有一个目标。预测图像<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>I</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar I</annotation></semantics></math>与真实新视图<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>′</mo></msup><annotation encoding="application/x-tex">I&#39;</annotation></semantics></math>之间的损失为</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒥</mi><mo>=</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal J=\mathrm{MSE}(\bar I,I&#39;)+0.2\,\mathrm{Percep}(\bar I,I&#39;).</annotation></semantics></math></p><p>内层误差在已知机位检验“写得像不像”，外层图像损失在目标机位检验“新相机能不能读出来”。训练时梯度穿过全部三步更新，让模型学会从什么起点出发，才能在几步内适应一个新场景。</p><p><strong>训练开始时</strong>，模型从对应的 DVSM检查点继承图块嵌入、图内注意力、两个前馈子层和颜色头等组件。TTB层内的快权重、相关投影和步长预测头则重新初始化。</p><p><strong>跨场景训练时</strong>，外层优化把每层的快权重初值<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math>和周围网络一起学出来。<strong>遇到具体场景时</strong>，内层再从这套共享起点出发，得到只服务于当前场景的<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\theta_T</annotation></semantics></math>。</p><p>训练时保存多步更新的中间激活很贵，作者用梯度检查点重算部分结果。表 14的 32 输入实验中，TTB 的训练峰值为 76G，高于 DVSM 的 65G。</p><h2 id="哪些改动真正提高了画质">哪些改动真正提高了画质？</h2><p>先分清两套实验。主模型使用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8\times8</annotation></semantics></math>的图块。表 4–6 和表 13 的画质消融则固定输入 32 张图，在 DL3DV 上使用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">16\times16</annotation></semantics></math>的图块，训练到 720p。配套的效率测量另用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8\times8</annotation></semantics></math>图块，不能把画质和速度当成同一配置的联合测量。</p><p>下表取自表 4。PSNR 和 SSIM分别反映像素误差和结构相似性，越高越好。感知距离 LPIPS 越低越好。</p><table><thead><tr><th>模型改动</th><th style="text-align: right;">PSNR ↑</th><th style="text-align: right;">SSIM ↑</th><th style="text-align: right;">LPIPS ↓</th></tr></thead><tbody><tr><td>DVSM</td><td style="text-align: right;">24.68</td><td style="text-align: right;">0.776</td><td style="text-align: right;">0.220</td></tr><tr><td>直接换成 TTT</td><td style="text-align: right;">23.12</td><td style="text-align: right;">0.704</td><td style="text-align: right;">0.286</td></tr><tr><td>TTT 加相机配对</td><td style="text-align: right;">23.78</td><td style="text-align: right;">0.728</td><td style="text-align: right;">0.264</td></tr><tr><td>TTT 单独改为注意力目标</td><td style="text-align: right;">24.13</td><td style="text-align: right;">0.742</td><td style="text-align: right;">0.252</td></tr><tr><td>配对后改用三步均方误差，记作 TTB–</td><td style="text-align: right;">24.22</td><td style="text-align: right;">0.747</td><td style="text-align: right;">0.248</td></tr><tr><td>再加入注意力目标，得到完整 TTB</td><td style="text-align: right;">24.84</td><td style="text-align: right;">0.768</td><td style="text-align: right;">0.230</td></tr></tbody></table><p>从 TTT 出发，单做配对提高 0.66 dB，单换目标提高 1.01dB。这是两条平行的实验分支。沿着配对分支继续，改用三步均方误差又提高0.44 dB，最后加入注意力目标再提高 0.62 dB。</p><p><strong>多拟合几步有用吗？</strong> 表 5中，对采用相机配对和线性目标的 TTB–，固定损失为 MSE，更新 2、3、5 步的PSNR 依次为 24.16、24.22、24.29 dB。从第 3 步再多算两步，只多了 0.07dB。作者取三步，在拟合质量和场景准备成本之间折中。</p><p>这组结果支持继续用预测误差修正映射的做法，但不能证明网络与传统光场等价，也不能证明优化已经收敛。表5从一步点积切换到三步均方误差时，同时变了损失与步数，因此无法把全部提升归给损失。</p><p>表 6 单独开启残差和反馈分别提升 0.43 和 0.44 dB，同时开启只提升 0.52dB，说明收益存在重叠。</p><p><strong>提升有多少来自训练起点？</strong> 表 13 中，完整 TTB从头训练得到 23.82 dB，采用上述预训练方案后达到 24.84 dB，提高了 1.02dB。即使从头训练，完整 TTB 也高于使用预训练的普通 TTT（23.12 dB）。这1.02 dB 衡量的是整套预训练方案的收益，无法单独归给某一种初始化技巧。</p><figure><img src="/Hexo/TTB/Figures/Figure_05.jpg"alt="Figure 5 — DL3DV 上的栏杆、建筑和格栅细节" /><figcaption aria-hidden="true">Figure 5 — DL3DV上的栏杆、建筑和格栅细节</figcaption></figure><p>图 5 回到表 1 的 DL3DV 主实验，展示的是定性对比，与表 4的消融配置不同。看末行的格栅，重点是相邻细线能否分开。完整 TTB 和 DVSM在这些例子里保留了较多纹理。再看表 4 的消融数据，完整 TTB 虽然 PSNR略高于DVSM，另两项仍落后。说“画质接近”比笼统地宣布某一方获胜更准确。</p><h2id="输入继续增多固定大小的场景还能装下吗">输入继续增多，固定大小的场景还能装下吗？</h2><p>设每张输入图有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>个词元，输入数为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>。DVSM每层缓存与<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Vn</annotation></semantics></math>成正比，每个新词元也要检索这么多条目。完整 TTB 在场景准备时仍然有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mi>n</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O((Vn)^2)</annotation></semantics></math>的跨图注意力，之后每个词元只需读固定大小的网络。<strong>常数复杂度限定在固定网络下的跨视图读取。</strong>单图内的注意力成本仍然随分辨率上升。</p><figure><img src="/Hexo/TTB/Figures/Figure_07.jpg"alt="Figure 7 — 场景常驻状态随输入视图数量的变化" /><figcaption aria-hidden="true">Figure 7 —场景常驻状态随输入视图数量的变化</figcaption></figure><p>蓝色水平线可以直接算出来。每层有三块快权重矩阵，每块含<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>768</mn><mo>×</mo><mn>3072</mn></mrow><annotation encoding="application/x-tex">768\times3072</annotation></semantics></math>个数；12 层以 FP32 保存共约 324MiB。这里计的是两阶段之间要保存的场景状态，不含整个模型和运行时激活。图中红色空心点是显存不足后的外推值。</p><p>这里要留意论文对分辨率的写法。附录 A.4 把前文的 960p 写作<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>540</mn><mo>×</mo><mn>960</mn></mrow><annotation encoding="application/x-tex">540\times960</annotation></semantics></math>，A.5的跨数据集测试保持原图宽高比，按<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>540</mn><mo>×</mo><mn>960</mn><mo>=</mo><mn>518</mn><mo>,</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">540\times960=518{,}400</annotation></semantics></math>个像素确定输入大小。图 7 的场景存储和表 14 的效率测量则标注为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>544</mn><mo>×</mo><mn>960</mn></mrow><annotation encoding="application/x-tex">544\times960</annotation></semantics></math>。</p><p>固定存储也带来了上限。表 11 用 720p消融模型比较两种做法，第一种把所有照片的信息写进一套快权重，第二种把邻近机位分组，每组各存一套快权重。输入从64 张增加到 256 张时，单份模型的 PSNR几乎停滞，分组模型却还能从更多照片中受益。</p><table><thead><tr><th style="text-align: right;">DL3DV 输入视图数</th><th style="text-align: right;">单份 TTB（dB）</th><th style="text-align: right;">分组 TTB（dB）</th></tr></thead><tbody><tr><td style="text-align: right;">64</td><td style="text-align: right;">25.60</td><td style="text-align: right;">26.13</td></tr><tr><td style="text-align: right;">128</td><td style="text-align: right;">25.82</td><td style="text-align: right;">27.14</td></tr><tr><td style="text-align: right;">256</td><td style="text-align: right;">25.78</td><td style="text-align: right;">27.74</td></tr></tbody></table><p>作者把相机中心和光轴拼成六维向量，用 k-means 按位置和朝向分组。64张输入默认分四组，平均每组 16张，实际组大小可不同。各组都从同一套共享初值出发，<strong>跨视图注意力和快权重更新都只能看到本组照片</strong>。论文实现按组顺序执行，各组独立完成写入。</p><p>这也改变了准备阶段的计算量。这里用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>表示组数，第<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>组有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>k</mi></msub><annotation encoding="application/x-tex">v_k</annotation></semantics></math>张图，每图有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>个词元。按组内词元两两交互来估算，跨视图注意力的交互总量为</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>k</mi></msub><mi>n</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{k=1}^{K}(v_k n)^2.</annotation></semantics></math></p><p>分组近似均衡时，代入<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>k</mi></msub><mo>≈</mo><mi>V</mi><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">v_k\approx V/K</annotation></semantics></math>，得到<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mi>n</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">(Vn)^2/K</annotation></semantics></math>，约为全局计算的<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math>。这只估算了注意力交互，实际耗时还取决于各组的执行顺序和硬件利用率。</p><p>渲染时，每个新相机先找最近的组中心。逐个比较中心要花<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(K)</annotation></semantics></math>的时间，但每帧只做一次。选定后，整帧在所有解码层都读取该组对应的快权重，不与其他组混合。每个词元的读取成本仍与输入图数无关。</p><p>表 12还考察了加宽网络这条扩容路径。增加局部副本可以复用已训练的模型，每帧只读一份。加宽单个快权重网络则需要重新训练，每次读取也要用更大的矩阵。表中副本数实验在720p 下进行，宽度实验用的是 340p、64 张输入，不能直接比较两组分数。</p><p>再回到开篇的 <strong>960p 主实验（表1）</strong>，看分组后的画质和实际计时。</p><table><thead><tr><th>DL3DV，64 张输入，960p</th><th style="text-align: right;">PSNR ↑</th><th style="text-align: right;">SSIM ↑</th><th style="text-align: right;">LPIPS ↓</th><th style="text-align: right;">准备</th><th style="text-align: right;">渲染</th></tr></thead><tbody><tr><td>DVSM</td><td style="text-align: right;">31.11</td><td style="text-align: right;">0.920</td><td style="text-align: right;">0.104</td><td style="text-align: right;">60 秒</td><td style="text-align: right;">1 FPS</td></tr><tr><td>LaCT</td><td style="text-align: right;">28.30</td><td style="text-align: right;">0.857</td><td style="text-align: right;">0.169</td><td style="text-align: right;">7.3 秒</td><td style="text-align: right;">10 FPS</td></tr><tr><td>TTB–</td><td style="text-align: right;">29.29</td><td style="text-align: right;">0.882</td><td style="text-align: right;">0.144</td><td style="text-align: right;">7.5 秒</td><td style="text-align: right;">23 FPS</td></tr><tr><td>TTB 单份</td><td style="text-align: right;">30.20</td><td style="text-align: right;">0.897</td><td style="text-align: right;">0.131</td><td style="text-align: right;">65 秒</td><td style="text-align: right;">23 FPS</td></tr><tr><td>TTB 分组</td><td style="text-align: right;">31.33</td><td style="text-align: right;">0.919</td><td style="text-align: right;">0.108</td><td style="text-align: right;">65 秒</td><td style="text-align: right;">23 FPS</td></tr></tbody></table><p>主实验表 1 的分组版本比单份提高 1.13dB，场景存储也约增至四倍。不能据这张表推断分组总是没有时间代价。表 11的另一套设置下，256 张输入时分组将准备时间从 20.549 秒推高到 52.064秒。</p><p>更值得追问的是轨迹连续性。两个相距很近的相机可能刚好位于分组边界两侧，读到不同的网络。一个可做的检验是把<strong>同一个机位</strong>交给最近和次近两组，先看两张预测之间的差距，再检查真实漫游经过边界时是否发生跳变。这个实验可以排除相机移动本身造成的部分干扰，论文尚未给出验证。</p><h2id="回到开始的问题准备成本何时值得付">回到开始的问题，准备成本何时值得付？</h2><p>若只考虑逐帧串行渲染，用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>表示场景准备秒数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>表示每秒帧数，输出<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>帧需要</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mo>+</mo><mfrac><mi>N</mi><mi>F</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">T(N)=R+\frac{N}{F}.</annotation></semantics></math></p><p>在 64 张输入的主实验里，要让完整 TTB 更快，就需要<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65</mn><mo>+</mo><mi>N</mi><mi>/</mi><mn>23</mn><mo>&lt;</mo><mn>60</mn><mo>+</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">65+N/23&lt;60+N</annotation></semantics></math>，解得<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>5.23</mn></mrow><annotation encoding="application/x-tex">N&gt;5.23</annotation></semantics></math>。按表中舍入数据，第6 帧开始占优。同样计算，16 张和 32 张输入时分别从第 5 帧和第 7帧开始占优。这些是论文条件下的估算，实际交点还会受设备、批处理和数据传输影响。</p><p>如果只渲染很少的帧，TTB–的线性目标能省去准备时的全局注意力，但需要确认画质是否够用。如果只有两张输入，原本的缓存已经很小，Re10K的 512×512 实验中帧率只从 45 提到52。如果目标是连续浏览一个有大量照片的场景，完整 TTB的优势才最明显。</p><p><strong>换了数据集，模型能否靠新场景的照片重建外观？</strong>作者用在 DL3DV 上训练的模型，直接在 MipNeRF360、Free 和 Hike上做零样本评估。在表 3 的 64 张输入、每张 518,400 像素这一档，DVSM 在Hike 上的 PSNR 为 23.10 dB，单份 TTB 为 23.77 dB，分组 TTB 为 25.37dB。</p><p>TTB主要靠已有观测重建外观。跨数据集测试考察的是换一批场景后，这套重建方法是否仍然有效。视角外推则要问，目标机位超出输入范围后，还有多少内容能从照片中找到依据。Re10K双图训练也允许从两个输入帧的时间区间向两侧各延伸最多 25帧采样目标。这样的有限外推仍不足以说明模型能可靠生成所有输入都没拍到的区域。</p><p>从这篇工作可以带走一个设计问题：<strong>系统在哪个阶段能看到最丰富的证据，又在哪个阶段必须迅速回答查询？</strong>TTB把两者分开，利用现有相机练习未来会收到的查询。它保留了昂贵计算提供的监督，也使得每次移动相机都不必为整套输入重新付费。</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>Paper Reading</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Novel View Synthesis</tag>
+      
+      <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
+      
+      <tag>Feed-Forward</tag>
+      
+      <tag>Transformer</tag>
+      
+      <tag>Latent Representation</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>DVSM：换一个机位，为什么不用重新处理所有照片？</title>
+    <link href="/Hexo/DVSM/"/>
+    <url>/Hexo/DVSM/</url>
+    
+    <content type="html"><![CDATA[<figure><img src="/Hexo/DVSM/Figures/Figure_01.jpg"alt="Figure 1 — 上路写入场景，下路按目标相机读取" /><figcaption aria-hidden="true">Figure 1 —上路写入场景，下路按目标相机读取</figcaption></figure><p><a href="/Hexo/DVSM_Full/">阅读完整精读报告</a></p><!-- PAPER-METADATA BEGIN --><p><strong>论文版本：</strong>arXiv:2605.29891v1（2026-05-28）；核验时为最新版（2026-12-20）。</p><p><strong>官方资源：</strong> <ahref="https://arxiv.org/abs/2605.29891">arXiv</a> | <ahref="https://arxiv.org/pdf/2605.29891v1">PDF</a> | <ahref="https://github.com/NVlabs/DVSM">Code</a> | <ahref="https://huggingface.co/nvidia/DVSM">Model</a> | <ahref="https://huggingface.co/spaces/nvidia/DVSM">Demo</a></p><!-- PAPER-METADATA END --><h2 id="换一个机位哪些计算可以留下">换一个机位，哪些计算可以留下？</h2><p>假设手头有 32张客厅照片，每张都有相机内参和位姿。现在想沿着沙发走一圈，合成 100个新视角。第一个目标机位需要找出窗框、桌角和沙发扶手。到了第二个机位，<strong>为什么还要让原来的32 张照片从头互相匹配一次？</strong></p><p>这里假设客厅里的物体都保持静止，新机位画面中的大部分内容都能从源照片推断出来。机位可以是新的，但如果32 张照片都只拍到沙发正面，就无法凭这些照片唯一确定背面的花纹。</p><p>这个问题来自大型视图合成模型（Large View SynthesisModel，LVSM）的一种设计。原来的仅解码器方案把源照片和一个目标相机的特征拼在一起做注意力。好处是源图可以直接和目标交互，代价是源图的中间状态也可能受目标影响。换了机位，旧状态就未必适用。</p><p>DVSM 将这件事拆成两个问题。</p><ul><li><strong>什么可以复用？</strong>先让源图彼此交换信息，把各层可供查询的键和值（Key、Value，简称KV）保存下来。目标相机随后加入，只从这份场景信息中检索外观。</li><li><strong>谁来组织和读取这些信息？</strong> 两阶段用同一套Transformer。写入时能看到颜色，读取时只有目标相机。作者想检验，同一组参数能否让这两种输入在同一机位找到更相近的场景内容。</li></ul><p>前者解释换机位时节省的计算，后者需要靠消融实验判断。图 1的实线向下传递KV，虚线表示相同的网络权重。每个场景都有自己的缓存，训练得到的权重可以用在不同场景上。</p><figure><img src="/Hexo/DVSM/Figures/Figure_03.jpg"alt="Figure 3 — 拼接重算、逐图编码后缓存、跨图融合后缓存" /><figcaption aria-hidden="true">Figure 3 —拼接重算、逐图编码后缓存、跨图融合后缓存</figcaption></figure><p>图 3 中、右两列都能缓存。中列的 Efficient LVSM逐张处理照片，等目标出现后再查询各图。右列的 DVSM提前让源图交互，并把两次执行的相应权重绑在一起。比较这两列时要同时记住这两个变化。</p><h2 id="一张目标照片是怎样算出来的">一张目标照片是怎样算出来的？</h2><h3 id="先把机位变成一张射线图">先把机位变成一张射线图</h3><p>给定相机位姿<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>和内参<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>，可以为每个像素算出一条穿过镜头中心、指向场景的射线。论文用普吕克坐标（Plückercoordinates）写成六个数。以相机到世界的旋转<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>、平移<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>和齐次像素坐标<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>为例，先反投影并单位化，再求力矩。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><mi>R</mi><msup><mi>K</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>R</mi><msup><mi>K</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>u</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>×</mo><mi>d</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">d=\frac{RK^{-1}u}{\|RK^{-1}u\|_2},\qquad\mathcal R(P,K)_u=(o\times d,d).</annotation></semantics></math></p><p>其中<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>表示方向，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">o\times d</annotation></semantics></math>帮助区分方向相同但位置不同的直线。沿线移动取点，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>+</mo><mi>s</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mi>d</mi><mo>=</mo><mi>o</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">(o+sd)\times d=o\times d</annotation></semantics></math>。这也说明，射线本身没有告诉模型桌角离镜头多远。</p><p>将相邻像素切成图块（patch），每块映射成一个特征向量（token）。用<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>r</mi></msub><annotation encoding="application/x-tex">E_r</annotation></semantics></math>表示射线投影，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>c</mi></msub><annotation encoding="application/x-tex">E_c</annotation></semantics></math>表示颜色投影，LN表示层归一化。按论文式（3），有颜色的上下文与只有相机的目标分别从下面两组向量出发。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>E</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">X_c=\operatorname{LN}\big(E_r(\mathcal R(P,K))+E_c(I)\big),</annotation></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">X_t=\operatorname{LN}\big(E_r(\mathcal R(P&#39;,K&#39;))\big).</annotation></semantics></math></p><p>这里<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>是源照片，撇号表示目标机位。两条路径共用射线投影和归一化。以 256×256的图像、边长 8 的图块为例，每幅图有 1024 个位置。两张源图产生 2048个位置，一个目标相机产生 1024个查询。两边可以有不同长度，映射后的特征宽度相同。</p><h3 id="源图先交换信息目标按层检索">源图先交换信息，目标按层检索</h3><p>图 1中一个块依次包含图内注意力、前馈网络、跨视图注意力、前馈网络。论文的主干有12个这样的块，块内各子层采用预归一化和残差连接，查询与键还会做归一化。图内注意力让同一幅照片上的各位置相互参照。跨视图注意力则让一张图中的桌角利用另一张图中的桌面边缘。</p><p>重建时，每一层都留下这一层用于跨视图注意力的键和值。整个场景可以写成<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>ℓ</mi></msub><mo>,</mo><msub><mi>V</mi><mi>ℓ</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>ℓ</mi><mo>=</mo><mn>1</mn></mrow><mi>L</mi></msubsup></mrow><annotation encoding="application/x-tex">S=\{(K_\ell,V_\ell)\}_{\ell=1}^{L}</annotation></semantics></math>。此处<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">K_\ell</annotation></semantics></math>表示注意力的键，区别于相机内参。越到深层，源图特征越有机会包含其他相机提供的信息。这个缓存由源照片和标定决定，建立时不需要知道稍后会查询哪台相机。</p><p>渲染时，目标序列先在自己图内交换信息，再生成查询<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">Q_\ell</annotation></semantics></math>，读取对应层的缓存。沿用图2 的简写，省去各头的归一化细节，有</p><p><span class="math display">$$Y_\ell=\operatorname{softmax}_{\rmsource}(Q_\ell K_\ell^T)V_\ell.$$</span></p><p>第一步给每个目标位置和每个源位置算相关分数。第二步沿源位置归一化。第三步按这些权重汇总值向量。一个目标位置可以从多张源图读取外观。机位变化时，查询和权重分布随之变化，原有KV 可以保留。各目标独立渲染，不依赖前一帧的结果。</p><p>最后按式（4）将目标序列<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>t</mi><mo>,</mo><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">X_{t,L}</annotation></semantics></math>映射为 RGB。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">PixShuf</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">Linear</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>,</mo><mi>L</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar I=\operatorname{PixShuf}\big(\operatorname{Linear}(\operatorname{LN}(X_{t,L}))\big).</annotation></semantics></math></p><p>以一个输出块覆盖 8×8 个像素为例，线性层为每块预测 192个颜色分量，像素重排（pixel shuffle）再把它们放到对应的 64个像素上。整个过程可直接得到新视图，无须输出点云、高斯或深度图。</p><h3id="只有相机的目标分支怎样学会找颜色">只有相机的目标分支怎样学会找颜色？</h3><p><strong>训练时需要目标视角的真实 RGB。</strong> 目标图<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>′</mo></msup><annotation encoding="application/x-tex">I&#39;</annotation></semantics></math>在式（2）里监督最终预测，推理时只给所需的相机参数和已建缓存。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mrow><mi mathvariant="normal">MSE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mrow><mi mathvariant="normal">Percep</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L=\operatorname{MSE}(\bar I,I&#39;)+\lambda\operatorname{Percep}(\bar I,I&#39;).</annotation></semantics></math></p><p>第一项是逐像素均方误差，第二项是感知损失，默认<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\lambda=0.2</annotation></semantics></math>。论文为后者引用Johnson 等的工作 [31]，评测另列LPIPS。仅凭“感知损失”这个名称，无法断定训练直接优化的就是表里的LPIPS。</p><p>共享参数为什么可能有帮助？把预测写作<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mi>R</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar I=R_w(P&#39;,K&#39;,S)</annotation></semantics></math>，其中<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>C</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S=C_w(I,P,K)</annotation></semantics></math>。沿计算图求导，同一参数<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>会收到两部分梯度。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>d</mi><mi>w</mi></mrow></mfrac><mo>=</mo><msub><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mi>S</mi></msub><mo>+</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>S</mi></mrow></mfrac><mfrac><mrow><mi>∂</mi><mi>S</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\mathcal L}{dw}=\left.\frac{\partial\mathcal L}{\partial w}\right|_{S}+\frac{\partial\mathcal L}{\partial S}\frac{\partial S}{\partial w}.</annotation></semantics></math></p><p>第一项来自读取和合成，第二项通过缓存回到写入端。独立网络也能反传到上游。共享的特殊之处在于，两部分共同更新同一组参数。这是对训练机制的解释，论文没有另设强制两路特征相等的损失。</p><h2 id="把共享和跨图融合分开验证">把共享和跨图融合分开验证</h2><p>下面选取第 4.1 节表 1 中的四组对照（a、f、g、h）。这四组在 DL3DV上都用 32 张源图，训练分辨率最终升至 720p，图块边长为 16，特征宽度为 768通道，跨图注意力层数为 12。这里的建场指一次性处理源图并建立 KV缓存。峰值信噪比（PSNR）越高，像素误差越小。每秒渲染帧数（FPS）在单张A100 上测量。</p><table><thead><tr><th>表 1</th><th>源图之间交互</th><th>两阶段共享</th><th style="text-align: right;">可训练参数</th><th style="text-align: right;">PSNR ↑</th><th style="text-align: right;">建场</th><th style="text-align: right;">帧率</th></tr></thead><tbody><tr><td>a</td><td>有</td><td>是</td><td style="text-align: right;">164M</td><td style="text-align: right;">24.60 dB</td><td style="text-align: right;">0.39 秒</td><td style="text-align: right;">56.1</td></tr><tr><td>f</td><td>有</td><td>否</td><td style="text-align: right;">308M</td><td style="text-align: right;">23.19 dB</td><td style="text-align: right;">0.39 秒</td><td style="text-align: right;">56.1</td></tr><tr><td>g</td><td>无</td><td>是</td><td style="text-align: right;">164M</td><td style="text-align: right;">22.98 dB</td><td style="text-align: right;">0.16 秒</td><td style="text-align: right;">56.9</td></tr><tr><td>h</td><td>无</td><td>否</td><td style="text-align: right;">308M</td><td style="text-align: right;">21.89 dB</td><td style="text-align: right;">0.16 秒</td><td style="text-align: right;">57.3</td></tr></tbody></table><p><strong>先竖着看 a 和 f。</strong> 完全解绑以后，可训练参数从 164M增至 308M，帧率相同，PSNR 低 1.41 dB。再比较 g 和h，即使逐图建立缓存，共享仍带来 1.09 dB的收益。表中还单独拆过输入投影，PSNR 从 24.60 降到 24.20 dB。</p><p><strong>再看 a 和 g。</strong>保持共享，只把重建时的跨视图注意力换成图内注意力，建场省了 0.23 秒，PSNR损失 1.62dB。即使目标最后能查询所有源图，让源图提前交换信息仍有价值。</p><figure><img src="/Hexo/DVSM/Figures/Figure_02.jpg"alt="Figure 2 — 同一机位的两路检索特征随层数的变化" /><figcaption aria-hidden="true">Figure 2 —同一机位的两路检索特征随层数的变化</figcaption></figure><p>图 2做了一个诊断实验。选同一机位，一次让网络看到真实颜色，一次仅给相机，比较两条路径从相同KV取回的特征。共享模型的蓝线在最后几层仍保持较高余弦相似度，独立权重的橙线明显下降。</p><p>这能解释为何作者关注特征对齐，仍不足以证明对齐就是质量提高的原因。举个数学例子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,1)</annotation></semantics></math>与<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,-1)</annotation></semantics></math>的余弦相似度约为0.9998。如果决定前景颜色的恰是第二个分量，两个预测仍可能差别很大。还需要看具体位置、输出和视角变化。</p><h2id="先验和图块大小分别影响哪一笔开销">先验和图块大小，分别影响哪一笔开销？</h2><h3 id="在源图端加入-dinov3">在源图端加入 DINOv3</h3><p>式（5）在源图归一化之前加上经过线性投影<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>的预训练视觉特征<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(I)</annotation></semantics></math>。</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>E</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>A</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">X_c=\operatorname{LN}\big(E_r(\mathcal R(P,K))+E_c(I)+AF(I)\big).</annotation></semantics></math></p><p>预训练模型倾向于对颜色变化保持稳定，合成照片却必须还原颜色，所以 RGB路径继续保留。目标端没有运行 DINOv3，它从已包含这些特征的 KV里取信息。</p><figure><img src="/Hexo/DVSM/Figures/Figure_04.jpg"alt="Figure 4 — 源端注入 DINOv3 与渲染分支早期特征" /><figcaption aria-hidden="true">Figure 4 — 源端注入 DINOv3与渲染分支早期特征</figcaption></figure><p>图 4 红框内，有先验的渲染分支在第 5–7 层较早出现桌面轮廓。按表 1的行标签复算，冻结 DINOv3 时为 25.12 dB，较基线高 0.52 dB，微调时为25.64 dB，高 1.04 dB。第 10 页正文将两项增益的次序写反。两种配置建场都从0.39 秒增加到 0.65 秒，渲染仍在 56 FPS 左右。</p><h3 id="建场一次渲染多次">建场一次，渲染多次</h3><p>设<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>是源图数，每张源图有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>c</mi></msub><annotation encoding="application/x-tex">N_c</annotation></semantics></math>个位置，每个目标有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>t</mi></msub><annotation encoding="application/x-tex">N_t</annotation></semantics></math>个位置，共查询<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>次。只数图 3 中单层注意力的查询与键配对次数，DVSM 的主要两项为</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><msub><mi>N</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>T</mi><msub><mi>N</mi><mi>t</mi></msub><mi>V</mi><msub><mi>N</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">C=(VN_c)^2+T N_t VN_c.</annotation></semantics></math></p><p>第一项来自源图联合处理，第二项来自每次读取缓存。若每张图均有<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>个位置，原始拼接方案要为每个目标处理<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">(V+1)N</annotation></semantics></math>个位置，共<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><msup><mi>N</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">T(V+1)^2N^2</annotation></semantics></math>次配对。缓存让源图联合处理只付一次代价。它仍保留了源图数的平方项，也没有消除逐帧读取成本。</p><p>于是可以分别选择重建、渲染的有效图块边长<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p_1,p_2)</annotation></semantics></math>。同一画幅下，边长从8 增至 16，位置数约减至四分之一。怎样继续共享输入投影？第 3.4节固定实际投影核的边长<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，通常取两者最大值，使用预训练模型时按它的分块大小。第<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>阶段先把输入调整到约<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mi>/</mi><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>q</mi><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mi>/</mi><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">(H/p_i)q\times(W/p_i)q</annotation></semantics></math>，块数取整后再投影。改变的是网格密度，共用的投影参数不必更换。</p><figure><img src="/Hexo/DVSM/Figures/Figure_05.jpg"alt="Figure 5 — 左图衡量每场景准备时间，右图衡量每个目标视角的渲染时间" /><figcaption aria-hidden="true">Figure 5 —左图衡量每场景准备时间，右图衡量每个目标视角的渲染时间</figcaption></figure><p>图 5 同样用了 32 张源照片，在 720p下比较不同的图块大小、通道数和层数。左图横轴是每个场景的建场时间，右图横轴是每帧渲染时间，纵轴都是PSNR。括号中的两个数依次表示重建和渲染的有效图块边长。沿着两组只改渲染端的配置看，两幅图就能对应起来。</p><ul><li><strong>从 ps16 到 (16,8)</strong>，重建端仍用16，左图中两点的横坐标几乎相同。目标端分块更细，右图中的数据点向右上方移动，PSNR提高，每帧也更耗时。</li><li><strong>从 ps8 到<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(8,16)</annotation></semantics></math></strong>，重建端仍用8，建场时间也近似不变。目标端分块变粗，右图中的数据点向左下方移动，每帧更快，代价是PSNR 下降。</li></ul><p>回到前面的配对次数，固定源端和画幅，目标图块边长从 8 增至16，目标位置数和该层跨注意力的查询与键配对次数都约减至原来的四分之一，但整帧还包含其他计算，不能据此推断渲染会快四倍。</p><h2 id="同样给-64-张照片哪一项更快">同样给 64 张照片，哪一项更快？</h2><p>在 DL3DV 的 64 视图测试中，以下数据取自附录表 G，按 544×960计时。作者以随机输入运行五次取中位数，渲染不合批。最后一列是根据建场一次再串行渲染30 帧估算的总时间，不含输入输出开销。</p><table><thead><tr><th>模型</th><th style="text-align: right;">PSNR ↑</th><th style="text-align: right;">LPIPS ↓</th><th style="text-align: right;">建场</th><th style="text-align: right;">FPS ↑</th><th style="text-align: right;">推理峰值</th><th style="text-align: right;">30 帧估算</th></tr></thead><tbody><tr><td>LaCT（作者重实现）</td><td style="text-align: right;">28.30</td><td style="text-align: right;">0.169</td><td style="text-align: right;">8.7 秒</td><td style="text-align: right;">10</td><td style="text-align: right;">44G</td><td style="text-align: right;">11.7 秒</td></tr><tr><td>DVSM，ps16 + DINOv3</td><td style="text-align: right;">28.90</td><td style="text-align: right;">0.135</td><td style="text-align: right;">5.2 秒</td><td style="text-align: right;">15</td><td style="text-align: right;">14G</td><td style="text-align: right;">7.2 秒</td></tr><tr><td>DVSM，ps8</td><td style="text-align: right;">29.71</td><td style="text-align: right;">0.120</td><td style="text-align: right;">60 秒</td><td style="text-align: right;">1</td><td style="text-align: right;">40G</td><td style="text-align: right;">90 秒</td></tr></tbody></table><p>表 3 引用了 LaCT 原报告的 1.8 FPS。拿 15 除以 1.8 会得到约 8.3倍，换成附录的统一测量则是 <strong>1.5倍</strong>。讨论同一计时协议下的速度，后一个数字更合适。ps8在这里没有加入 DINOv3，两行 DVSM还同时改变了先验配置，不能把全部差距归给图块大小。</p><p>另一个常见疑问是能否超过 3DGS。表 3 中同给 64 张，ps8 的 29.71 dB高于逐场景优化 3DGS 的 26.43 dB。作者在第 4.3 节说明，受显存限制，DVSM在这组 DL3DV 实验中未能处理全部输入，因此接下来比较的是用 64 张的 DVSM和用全部 200–400 张的 3DGS。后者达到 29.82 dB，结构相似性 SSIM也更高，感知距离 LPIPS 同为 0.120。两者画质接近时，3DGS 的渲染帧率超过50，ps8 为 1。选型时需要把准备时间和后续浏览分别计算。</p><h2 id="画面清晰以后还要检查什么">画面清晰以后，还要检查什么？</h2><p>在双视图 Re10K 的 256×256 测试中，ps8 加 DINOv3 达到 31.23dB，未加先验时为 29.98dB。双视图训练每个场景采两张源图和三张目标真图。密集输入模型则在 DL3DV上从 2、4、8、16、32 张中采样，测试扩展到 64张。两套实验都没有给出单视图性能。</p><p>相机条件也值得单独检查。附录表 H 接入外部 π³估计位姿，仍使用真实内参。这个组合可以免去离线COLMAP，目标机位仍需明确指定。该表与表 2的视角抽样有差异，两表分数之差不能直接当作估姿误差。</p><figure><img src="/Hexo/DVSM/Figures/Figure_G.jpg"alt="Figure G — 同一泳池换机位后，红箭头标出的躺椅消失" /><figcaption aria-hidden="true">Figure G —同一泳池换机位后，红箭头标出的躺椅消失</figcaption></figure><p>图 G是理解这项工作边界最直接的例子。上排看近处的躺椅，下排对照真实图和模型输出。切换到外推机位后，真实图里还能看到椅子，DVSM却把那块区域画成了地板。</p><p>一份固定的 KV缓存保证多个机位使用相同的输入证据。每次查询怎样解释这些证据，仍由网络独立决定。图G的上下两排展示了两个目标机位的结果。图中能看到躺椅在第二个机位的预测里消失了，却看不出有多少张源照片拍到了它，也无法据此判定消失的原因。</p><p>要检查这类失败是否集中在观测不足的区域，可以先用可靠的深度和相机参数核对遮挡，按每处表面在多少张源照片中可见来分组，再沿相机轨迹追踪同一物体何时出现、何时消失。分组能定位哪些区域更容易出错。要进一步解释原因，还需控制相机基线、遮挡程度和重复纹理引起的匹配歧义。</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>Paper Reading</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Novel View Synthesis</tag>
+      
+      <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
+      
+      <tag>Feed-Forward</tag>
+      
+      <tag>Transformer</tag>
+      
+      <tag>Learning Prior</tag>
+      
+      <tag>Latent Representation</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>LVSM：以最小三维归纳偏置实现稀疏视角新视角合成</title>
     <link href="/Hexo/LVSM/"/>
     <url>/Hexo/LVSM/</url>
@@ -22,9 +94,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -32,9 +104,9 @@
       
       <tag>Single-View</tag>
       
-      <tag>Inductive Bias</tag>
-      
       <tag>Latent Representation</tag>
+      
+      <tag>Inductive Bias</tag>
       
     </tags>
     
@@ -61,19 +133,19 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>3D Reconstruction</tag>
-      
       <tag>3D Gaussian Splatting</tag>
+      
+      <tag>Rasterization</tag>
+      
+      <tag>3D Reconstruction</tag>
       
       <tag>Transformer</tag>
       
       <tag>3D Consistency</tag>
       
-      <tag>Rasterization</tag>
+      <tag>Single-View</tag>
       
       <tag>Image-to-3D</tag>
-      
-      <tag>Single-View</tag>
       
       <tag>Generative Inference</tag>
       
@@ -104,11 +176,11 @@
       
       <tag>Novel View Synthesis</tag>
       
+      <tag>Multi-View</tag>
+      
       <tag>Pose Estimation</tag>
       
       <tag>Sparse-View</tag>
-      
-      <tag>Multi-View</tag>
       
       <tag>Unposed Images</tag>
       
@@ -147,9 +219,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Transformer</tag>
       
@@ -186,9 +258,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>3D Consistency</tag>
       
@@ -223,17 +295,17 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
       
       <tag>3D Gaussian Splatting</tag>
       
+      <tag>Rasterization</tag>
+      
+      <tag>Sparse-View</tag>
+      
       <tag>Learning Prior</tag>
       
       <tag>3D Consistency</tag>
-      
-      <tag>Rasterization</tag>
       
       <tag>Single-View</tag>
       
@@ -272,9 +344,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Learning Prior</tag>
       
@@ -317,9 +389,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Transformer</tag>
       
@@ -327,13 +399,13 @@
       
       <tag>3D Consistency</tag>
       
+      <tag>Geometry Foundation Model</tag>
+      
       <tag>Generative Inference</tag>
       
       <tag>Flow Matching</tag>
       
       <tag>Video Prior</tag>
-      
-      <tag>Geometry Foundation Model</tag>
       
       <tag>Point Cloud</tag>
       
@@ -364,9 +436,9 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Transformer</tag>
       
@@ -407,15 +479,15 @@
       
       <tag>Novel View Synthesis</tag>
       
+      <tag>Multi-View</tag>
+      
+      <tag>3D Gaussian Splatting</tag>
+      
       <tag>3D Reconstruction</tag>
       
       <tag>Pose Estimation</tag>
       
-      <tag>Multi-View</tag>
-      
       <tag>Unposed Images</tag>
-      
-      <tag>3D Gaussian Splatting</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -452,15 +524,15 @@
     
     <tags>
       
+      <tag>Multi-View</tag>
+      
+      <tag>Per-Scene Optimization</tag>
+      
       <tag>3D Reconstruction</tag>
       
       <tag>Pose Estimation</tag>
       
-      <tag>Multi-View</tag>
-      
       <tag>Unposed Images</tag>
-      
-      <tag>Per-Scene Optimization</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -499,19 +571,19 @@
       
       <tag>Novel View Synthesis</tag>
       
+      <tag>Multi-View</tag>
+      
+      <tag>3D Gaussian Splatting</tag>
+      
+      <tag>Per-Scene Optimization</tag>
+      
       <tag>3D Reconstruction</tag>
       
       <tag>Pose Estimation</tag>
       
       <tag>Sparse-View</tag>
       
-      <tag>Multi-View</tag>
-      
       <tag>Unposed Images</tag>
-      
-      <tag>3D Gaussian Splatting</tag>
-      
-      <tag>Per-Scene Optimization</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -546,13 +618,13 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>3D Reconstruction</tag>
-      
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
       
       <tag>3D Gaussian Splatting</tag>
+      
+      <tag>3D Reconstruction</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -589,13 +661,13 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>3D Reconstruction</tag>
-      
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
       
       <tag>3D Gaussian Splatting</tag>
+      
+      <tag>3D Reconstruction</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Feed-Forward</tag>
       
@@ -628,13 +700,13 @@
       
       <tag>Novel View Synthesis</tag>
       
-      <tag>3D Reconstruction</tag>
-      
-      <tag>Sparse-View</tag>
-      
       <tag>Multi-View</tag>
       
       <tag>3D Gaussian Splatting</tag>
+      
+      <tag>3D Reconstruction</tag>
+      
+      <tag>Sparse-View</tag>
       
       <tag>Feed-Forward</tag>
       

@@ -79,11 +79,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/Hexo/css/custom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":false,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -182,6 +186,18 @@
             </li>
           
         
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/knowledge/" target="_self">
+                
+                <span>Knowledge</span>
+              </a>
+            </li>
+          
+        
         
           <li class="nav-item" id="search-btn">
             <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
@@ -273,6 +289,20 @@
                 <div class="mobile-grid-item">
                   <i class="iconfont icon-user-fill"></i>
                   <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/knowledge/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>Knowledge</span>
                 </div>
               </a>
             </div>
@@ -392,6 +422,25 @@
             
               <div class="markdown-body">
                 
+
+
+<details class="top-toc">
+    <summary>目录</summary>
+    <nav aria-label="文章目录">
+        <ol class="top-toc-list"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%A0%94%E7%A9%B6%E9%97%AE%E9%A2%98%E7%94%9F%E6%88%90%E7%9A%84%E6%96%B0%E8%A7%86%E5%9B%BE%E5%BF%85%E9%A1%BB%E5%AF%B9%E5%BA%94%E5%90%8C%E4%B8%80%E4%B8%AA%E4%B8%89%E7%BB%B4%E4%B8%96%E7%95%8C"><span class="top-toc-list-text">1.
+研究问题：生成的新视图必须对应同一个三维世界</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%A0%B8%E5%BF%83%E6%A1%86%E6%9E%B6%E5%B0%86-3dgs-%E8%9E%8D%E5%85%A5%E5%8E%BB%E5%99%AA%E5%99%A8"><span class="top-toc-list-text">2. 核心框架：将 3DGS 融入去噪器</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%AF%8F%E4%B8%80%E6%AD%A5%E5%A6%82%E4%BD%95%E9%A2%84%E6%B5%8B%E5%B9%B6%E6%B8%B2%E6%9F%93%E4%B8%89%E7%BB%B4%E9%AB%98%E6%96%AF"><span class="top-toc-list-text">3.
+每一步如何预测并渲染三维高斯？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%89%A9%E6%95%A3%E5%9C%A8%E5%9B%BE%E5%83%8F%E5%9F%9F%E5%8E%BB%E5%99%AA%E9%A2%84%E6%B5%8B%E5%9C%A8%E4%B8%89%E7%BB%B4%E5%9F%9F"><span class="top-toc-list-text">3.1
+扩散在图像域，去噪预测在三维域</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%83%8F%E7%B4%A0%E5%AF%B9%E9%BD%90%E9%AB%98%E6%96%AF%E8%AE%A9%E4%B8%89%E7%BB%B4%E5%80%99%E9%80%89%E5%85%B7%E6%9C%89%E5%9B%BA%E5%AE%9A%E8%BE%93%E5%87%BA%E5%BD%A2%E7%8A%B6"><span class="top-toc-list-text">3.2
+像素对齐高斯：让三维候选具有固定输出形状</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%90%8C%E4%B8%80%E4%B8%89%E7%BB%B4%E8%A1%A8%E7%A4%BA%E6%8F%90%E4%BE%9B%E5%A4%9A%E4%B8%AA%E5%B9%B2%E5%87%80%E5%9B%BE%E5%83%8F%E9%A2%84%E6%B5%8B"><span class="top-toc-list-text">3.3
+同一三维表示提供多个干净图像预测</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%8E%A8%E7%90%86%E4%B8%89%E7%BB%B4%E6%B8%B2%E6%9F%93%E4%B8%8E%E5%9B%BE%E5%83%8F%E9%87%87%E6%A0%B7%E4%BA%A4%E6%9B%BF"><span class="top-toc-list-text">3.4
+推理：三维渲染与图像采样交替</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E5%9C%BA%E6%99%AF%E4%B8%8E%E7%89%A9%E4%BD%93%E6%B7%B7%E5%90%88%E8%AE%AD%E7%BB%83"><span class="top-toc-list-text">4.
+为什么需要场景与物体混合训练？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%8E%A7%E5%88%B6%E8%AE%AD%E7%BB%83%E8%A7%86%E8%A7%92%E5%88%86%E5%B8%83"><span class="top-toc-list-text">4.1 控制训练视角分布</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#rppc%E5%B0%86%E5%B0%84%E7%BA%BF%E5%8A%9B%E7%9F%A9%E6%94%B9%E5%86%99%E4%B8%BA%E5%8F%82%E8%80%83%E7%82%B9%E5%9D%90%E6%A0%87"><span class="top-toc-list-text">4.2
+RPPC：将射线力矩改写为参考点坐标</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%8C%E9%AB%98%E6%96%AF%E8%A7%A3%E7%A0%81%E5%99%A8%E4%B8%8E%E5%AF%B9%E8%B1%A1%E9%A2%84%E7%83%AD"><span class="top-toc-list-text">4.3 双高斯解码器与对象预热</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AE%9E%E9%AA%8C%E5%85%B1%E4%BA%AB%E4%B8%89%E7%BB%B4%E7%BA%A6%E6%9D%9F%E6%98%AF%E5%90%A6%E6%9C%89%E6%95%88"><span class="top-toc-list-text">5. 实验：共享三维约束是否有效？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E8%B1%A1%E4%B8%8E%E5%9C%BA%E6%99%AF%E7%9A%84%E4%B8%BB%E7%BB%93%E6%9E%9C"><span class="top-toc-list-text">5.1 对象与场景的主结果</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E6%AF%94%E5%85%88%E7%94%9F%E6%88%90%E5%90%8E%E6%8B%9F%E5%90%88%E8%B7%AF%E7%BA%BF"><span class="top-toc-list-text">5.2 对比先生成、后拟合路线</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%B6%88%E8%9E%8D%E4%BB%8E%E6%97%A0%E6%97%B6%E9%97%B4%E6%AD%A5%E6%8E%A7%E5%88%B6%E5%88%B0%E5%AE%8C%E6%95%B4%E6%A8%A1%E5%9E%8B"><span class="top-toc-list-text">5.3
+消融：从无时间步控制到完整模型</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%8A%80%E6%9C%AF%E8%BE%B9%E7%95%8C%E4%B8%8E%E5%90%AF%E5%8F%91%E7%94%9F%E6%88%90%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8D%E6%98%AF%E7%9C%9F%E5%AE%9E%E8%A7%82%E6%B5%8B"><span class="top-toc-list-text">6.
+技术边界与启发：生成一致性不是真实观测</span></a></li></ol>
+    </nav>
+</details>
+
                 <figure>
 <img src="/Hexo/DiffusionGS/Figures/Figure_01.jpg" srcset="/Hexo/img/loading.gif" lazyload
 alt="Figure 1 — 单视图物体生成与场景重建" />
@@ -882,19 +931,19 @@ RGB
       
         <a href="/Hexo/tags/Novel-View-Synthesis/" class="print-no-link">#Novel View Synthesis</a>
       
-        <a href="/Hexo/tags/3D-Reconstruction/" class="print-no-link">#3D Reconstruction</a>
-      
         <a href="/Hexo/tags/3D-Gaussian-Splatting/" class="print-no-link">#3D Gaussian Splatting</a>
+      
+        <a href="/Hexo/tags/Rasterization/" class="print-no-link">#Rasterization</a>
+      
+        <a href="/Hexo/tags/3D-Reconstruction/" class="print-no-link">#3D Reconstruction</a>
       
         <a href="/Hexo/tags/Transformer/" class="print-no-link">#Transformer</a>
       
         <a href="/Hexo/tags/3D-Consistency/" class="print-no-link">#3D Consistency</a>
       
-        <a href="/Hexo/tags/Rasterization/" class="print-no-link">#Rasterization</a>
+        <a href="/Hexo/tags/Single-View/" class="print-no-link">#Single-View</a>
       
         <a href="/Hexo/tags/Image-to-3D/" class="print-no-link">#Image-to-3D</a>
-      
-        <a href="/Hexo/tags/Single-View/" class="print-no-link">#Single-View</a>
       
         <a href="/Hexo/tags/Generative-Inference/" class="print-no-link">#Generative Inference</a>
       
@@ -984,19 +1033,6 @@ RGB
 
     <div class="side-col d-none d-lg-block col-lg-2">
       
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
 
     </div>
   </div>
@@ -1127,110 +1163,6 @@ RGB
   
 
 
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    function isExpandAllEnabled() {
-      return CONFIG.toc && CONFIG.toc.expand_all === true;
-    }
-    function expandAllToc() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
-    }
-    function updateTocToggle($li, $childList) {
-      var $toggle = $li.children('.toc-toggle');
-      if ($toggle.length === 0) { return; }
-      var collapsed = $childList.hasClass('tocbot-is-collapsed');
-      $toggle
-        .toggleClass('toc-toggle-collapsed', collapsed)
-        .toggleClass('toc-toggle-expanded', !collapsed);
-    }
-    function bindTocToggle() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .toc-list-item').each(function() {
-        var $li = jQuery(this);
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) {
-          if ($li.children('.toc-toggle').length === 0) {
-            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
-          }
-          return;
-        }
-
-        if ($li.children('.toc-toggle').length === 0) {
-          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
-        }
-        updateTocToggle($li, $childList);
-      });
-      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var $li = jQuery(this).parent('.toc-list-item');
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) { return; }
-        $childList.toggleClass('tocbot-is-collapsed');
-        updateTocToggle($li, $childList);
-      });
-      if (!window.__tocToggleObserver) {
-        window.__tocToggleObserver = new MutationObserver(function(mutations) {
-          mutations.forEach(function(mutation) {
-            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
-            var $list = jQuery(mutation.target);
-            var $li = $list.parent('.toc-list-item');
-            if ($li.length === 0) { return; }
-            updateTocToggle($li, $list);
-          });
-        });
-        jQuery('#toc-body ol').each(function() {
-          window.__tocToggleObserver.observe(this, { attributes: true });
-        });
-      }
-    }
-    var tocConfig = Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc);
-    if (isExpandAllEnabled()) {
-      tocConfig.collapseDepth = 6;
-    }
-    window.tocbot.init(tocConfig);
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-    expandAllToc();
-    bindTocToggle();
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-        expandAllToc();
-        bindTocToggle();
-      }
-    });
-  });
-</script>
 
 
   <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>

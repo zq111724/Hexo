@@ -79,11 +79,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/Hexo/css/custom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":false,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -182,6 +186,18 @@
             </li>
           
         
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/knowledge/" target="_self">
+                
+                <span>Knowledge</span>
+              </a>
+            </li>
+          
+        
         
           <li class="nav-item" id="search-btn">
             <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
@@ -273,6 +289,20 @@
                 <div class="mobile-grid-item">
                   <i class="iconfont icon-user-fill"></i>
                   <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/knowledge/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>Knowledge</span>
                 </div>
               </a>
             </div>
@@ -392,6 +422,23 @@
             
               <div class="markdown-body">
                 
+
+
+<details class="top-toc">
+    <summary>目录</summary>
+    <nav aria-label="文章目录">
+        <ol class="top-toc-list"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%A0%94%E7%A9%B6%E9%97%AE%E9%A2%98%E7%A8%80%E7%96%8F%E8%A7%86%E5%9B%BE%E4%B8%AD%E7%9A%84%E5%87%A0%E4%BD%95%E8%AF%81%E6%8D%AE%E4%B8%8D%E8%B6%B3"><span class="top-toc-list-text">1.
+研究问题：稀疏视图中的几何证据不足</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%BD%91%E7%BB%9C%E6%80%BB%E4%BD%93%E7%BB%93%E6%9E%84"><span class="top-toc-list-text">2. 网络总体结构</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%A4%9A%E8%A7%86%E5%9B%BE%E5%88%86%E6%94%AF%E5%B0%86%E5%87%A0%E4%BD%95%E5%81%87%E8%AE%BE%E8%BD%AC%E5%8C%96%E4%B8%BA%E5%80%99%E9%80%89%E5%8C%B9%E9%85%8D%E8%AF%81%E6%8D%AE"><span class="top-toc-list-text">2.1
+多视图分支：将几何假设转化为候选匹配证据</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8D%95%E7%9B%AE%E5%88%86%E6%94%AF%E8%9E%8D%E5%90%88%E7%9A%84%E6%98%AF%E7%89%B9%E5%BE%81%E8%80%8C%E9%9D%9E%E6%B7%B1%E5%BA%A6%E5%9B%BE"><span class="top-toc-list-text">2.2
+单目分支：融合的是特征而非深度图</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%B7%B1%E5%BA%A6%E5%9B%9E%E5%BD%92%E4%B8%8E%E5%B1%82%E7%BA%A7%E5%8C%B9%E9%85%8D"><span class="top-toc-list-text">2.3 深度回归与层级匹配</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%B7%B1%E5%BA%A6%E5%A6%82%E4%BD%95%E8%BF%9B%E5%85%A5-3d-gaussian-splatting"><span class="top-toc-list-text">3. 深度如何进入 3D Gaussian
+Splatting？</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%8F%8C%E5%90%91%E4%BB%BB%E5%8A%A1%E8%BF%81%E7%A7%BB%E4%B8%A4%E7%B1%BB%E7%9B%91%E7%9D%A3%E5%A6%82%E4%BD%95%E4%BD%9C%E7%94%A8%E4%BA%8E%E5%85%B1%E4%BA%AB%E6%B7%B1%E5%BA%A6%E7%BD%91%E7%BB%9C"><span class="top-toc-list-text">4.
+训练与双向任务迁移：两类监督如何作用于共享深度网络？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E7%9B%B4%E6%8E%A5%E6%B7%B1%E5%BA%A6%E7%9B%91%E7%9D%A3"><span class="top-toc-list-text">4.1 直接深度监督</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%96%B0%E8%A7%86%E5%9B%BE%E6%B8%B2%E6%9F%93%E7%9B%91%E7%9D%A3"><span class="top-toc-list-text">4.2 新视图渲染监督</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AE%9E%E9%AA%8C%E5%8F%8C%E4%BB%BB%E5%8A%A1%E4%BA%92%E7%9B%8A%E6%98%AF%E5%90%A6%E5%BE%97%E5%88%B0%E9%AA%8C%E8%AF%81"><span class="top-toc-list-text">5.
+实验：双任务互益是否得到验证？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%B8%A4%E4%B8%AA%E5%88%86%E6%94%AF%E7%A1%AE%E5%AE%9E%E4%BA%92%E8%A1%A5%E4%BD%86%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E8%9E%8D%E5%90%88%E6%8C%87%E6%A0%87%E9%83%BD%E6%9C%80%E4%BC%98"><span class="top-toc-list-text">5.1
+两个分支确实互补，但不是所有融合指标都最优</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%9B%B4%E5%A5%BD%E7%9A%84%E6%B7%B1%E5%BA%A6%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%9D%83%E9%87%8D%E6%9C%89%E5%8A%A9%E4%BA%8E%E6%96%B0%E8%A7%86%E5%9B%BE%E5%90%88%E6%88%90"><span class="top-toc-list-text">5.2
+更好的深度架构与权重有助于新视图合成</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%B8%B2%E6%9F%93%E9%A2%84%E8%AE%AD%E7%BB%83%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E6%B7%B1%E5%BA%A6"><span class="top-toc-list-text">5.3 渲染预训练能否改善深度？</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9F%BA%E5%87%86%E6%80%A7%E8%83%BD%E4%B8%8E%E6%9B%B4%E5%A4%9A%E8%A7%86%E5%9B%BE%E7%9A%84%E6%89%A9%E5%B1%95"><span class="top-toc-list-text">5.4 基准性能与更多视图的扩展</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%B1%80%E9%99%90%E4%B8%8E%E7%A0%94%E7%A9%B6%E5%90%AF%E5%8F%91"><span class="top-toc-list-text">6. 局限与研究启发</span></a></li></ol>
+    </nav>
+</details>
+
                 <figure>
 <img src="/Hexo/DepthSplat/Figures/Figure_01.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="Figure 1" />
 <figcaption aria-hidden="true">Figure 1</figcaption>
@@ -854,13 +901,13 @@ PSNR。另一个问题是渲染预训练的几何收益究竟来自多目标的�
       
         <a href="/Hexo/tags/Novel-View-Synthesis/" class="print-no-link">#Novel View Synthesis</a>
       
-        <a href="/Hexo/tags/3D-Reconstruction/" class="print-no-link">#3D Reconstruction</a>
-      
-        <a href="/Hexo/tags/Sparse-View/" class="print-no-link">#Sparse-View</a>
-      
         <a href="/Hexo/tags/Multi-View/" class="print-no-link">#Multi-View</a>
       
         <a href="/Hexo/tags/3D-Gaussian-Splatting/" class="print-no-link">#3D Gaussian Splatting</a>
+      
+        <a href="/Hexo/tags/3D-Reconstruction/" class="print-no-link">#3D Reconstruction</a>
+      
+        <a href="/Hexo/tags/Sparse-View/" class="print-no-link">#Sparse-View</a>
       
         <a href="/Hexo/tags/Feed-Forward/" class="print-no-link">#Feed-Forward</a>
       
@@ -956,19 +1003,6 @@ PSNR。另一个问题是渲染预训练的几何收益究竟来自多目标的�
 
     <div class="side-col d-none d-lg-block col-lg-2">
       
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
 
     </div>
   </div>
@@ -1099,110 +1133,6 @@ PSNR。另一个问题是渲染预训练的几何收益究竟来自多目标的�
   
 
 
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    function isExpandAllEnabled() {
-      return CONFIG.toc && CONFIG.toc.expand_all === true;
-    }
-    function expandAllToc() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
-    }
-    function updateTocToggle($li, $childList) {
-      var $toggle = $li.children('.toc-toggle');
-      if ($toggle.length === 0) { return; }
-      var collapsed = $childList.hasClass('tocbot-is-collapsed');
-      $toggle
-        .toggleClass('toc-toggle-collapsed', collapsed)
-        .toggleClass('toc-toggle-expanded', !collapsed);
-    }
-    function bindTocToggle() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .toc-list-item').each(function() {
-        var $li = jQuery(this);
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) {
-          if ($li.children('.toc-toggle').length === 0) {
-            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
-          }
-          return;
-        }
-
-        if ($li.children('.toc-toggle').length === 0) {
-          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
-        }
-        updateTocToggle($li, $childList);
-      });
-      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var $li = jQuery(this).parent('.toc-list-item');
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) { return; }
-        $childList.toggleClass('tocbot-is-collapsed');
-        updateTocToggle($li, $childList);
-      });
-      if (!window.__tocToggleObserver) {
-        window.__tocToggleObserver = new MutationObserver(function(mutations) {
-          mutations.forEach(function(mutation) {
-            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
-            var $list = jQuery(mutation.target);
-            var $li = $list.parent('.toc-list-item');
-            if ($li.length === 0) { return; }
-            updateTocToggle($li, $list);
-          });
-        });
-        jQuery('#toc-body ol').each(function() {
-          window.__tocToggleObserver.observe(this, { attributes: true });
-        });
-      }
-    }
-    var tocConfig = Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc);
-    if (isExpandAllEnabled()) {
-      tocConfig.collapseDepth = 6;
-    }
-    window.tocbot.init(tocConfig);
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-    expandAllToc();
-    bindTocToggle();
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-        expandAllToc();
-        bindTocToggle();
-      }
-    });
-  });
-</script>
 
 
   <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>

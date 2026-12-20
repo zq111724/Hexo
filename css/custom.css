@@ -1,0 +1,68 @@
+@media (min-width: 1200px) {
+
+    /* 左右留白：各10% */
+    .row.nomargin-x > .side-col {
+        flex: 0 0 10%;
+        max-width: 10%;
+    }
+
+    /* 中央文章：80% */
+    .row.nomargin-x > .col-lg-8 {
+        flex: 0 0 80%;
+        max-width: 80%;
+    }
+
+    .col-lg-8 > #board-ctn {
+        max-width: 100%;
+    }
+
+    /* 正文内部边距：各7% */
+    .post-content {
+        padding-left: 7%;
+        padding-right: 7%;
+    }
+}
+
+/* 正文顶部目录 */
+.markdown-body .top-toc {
+    margin: 0 0 30px;
+    padding: 16px 24px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 8px;
+    background: rgba(128, 128, 128, 0.05);
+}
+
+/* 目录标题 */
+.top-toc summary {
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 目录列表 */
+.markdown-body .top-toc ol {
+    list-style: none;
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+/* 一级目录 */
+.top-toc-list a {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+/* 下级目录 */
+.top-toc-list ol a {
+    font-size: 14px;
+}
+
+/* 条目间距 */
+.markdown-body .top-toc li {
+    margin: 2px 0;
+}
+
+/* 标题与列表之间的距离 */
+.top-toc nav {
+    margin-top: 12px;
+}

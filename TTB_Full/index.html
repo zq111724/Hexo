@@ -1,0 +1,3432 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/Hexo/img/fluid.png">
+  <link rel="icon" href="/Hexo/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="返回论文概览  论文版本： arXiv:2611.17331v1（2026-11-12）；核验时为最新版（2026-12-21）。 官方资源： arXiv | PDF | Project Page | Code | Model | Demo  第一部分：论文精读报告 TTB 论文完整精读报告  论文版本： arXiv:2611.17331v1（2026-11-12）；核验时为最">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models（完整精读与研究笔记）">
+<meta property="og:url" content="https://zq111724.github.io/Hexo/TTB_Full/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="返回论文概览  论文版本： arXiv:2611.17331v1（2026-11-12）；核验时为最新版（2026-12-21）。 官方资源： arXiv | PDF | Project Page | Code | Model | Demo  第一部分：论文精读报告 TTB 论文完整精读报告  论文版本： arXiv:2611.17331v1（2026-11-12）；核验时为最">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zq111724.github.io/Hexo/TTB/Figures/Figure_01.jpg">
+<meta property="article:published_time" content="2026-12-20T17:54:09.000Z">
+<meta property="article:modified_time" content="2026-12-20T18:57:27.957Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zq111724.github.io/Hexo/TTB/Figures/Figure_01.jpg">
+  
+  
+  
+  <title>TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models（完整精读与研究笔记） - Hexo</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/Hexo/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/Hexo/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/Hexo/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/Hexo/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":false,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/Hexo/js/utils.js" ></script>
+  <script  src="/Hexo/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/Hexo/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/knowledge/" target="_self">
+                
+                <span>Knowledge</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/knowledge/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>Knowledge</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/Hexo/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models（完整精读与研究笔记）"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-21 01:54" pubdate>
+          2026年12月21日 凌晨
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          23k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          196 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models（完整精读与研究笔记）</h1>
+            
+            
+              <div class="markdown-body">
+                
+
+
+<details class="top-toc">
+    <summary>目录</summary>
+    <nav aria-label="文章目录">
+        <ol class="top-toc-list"><li class="top-toc-list-item top-toc-list-level-1"><a class="top-toc-list-link" href="#%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E6%8A%A5%E5%91%8A"><span class="top-toc-list-text">第一部分：论文精读报告</span></a></li><li class="top-toc-list-item top-toc-list-level-1"><a class="top-toc-list-link" href="#ttb-%E8%AE%BA%E6%96%87%E5%AE%8C%E6%95%B4%E7%B2%BE%E8%AF%BB%E6%8A%A5%E5%91%8A"><span class="top-toc-list-text">TTB 论文完整精读报告</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%8E%9F%E4%BB%B6%E4%B8%8E%E9%98%85%E8%AF%BB%E5%9C%B0%E5%9B%BE"><span class="top-toc-list-text">原件与阅读地图</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E7%89%88%E6%9C%AC%E4%BE%9D%E6%8D%AE"><span class="top-toc-list-text">版本依据</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E8%A1%A8%E5%AE%9A%E4%BD%8D"><span class="top-toc-list-text">图表定位</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%80%8E%E6%A0%B7%E7%90%86%E8%A7%A3-test-time-baking"><span class="top-toc-list-text">怎样理解 Test-time Baking</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9C%BA%E6%99%AF%E7%8A%B6%E6%80%81"><span class="top-toc-list-text">场景状态</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A7%A3%E7%A0%81%E5%99%A8"><span class="top-toc-list-text">解码器</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%91%98%E8%A6%81%E4%B8%AD%E7%9A%84%E4%B8%89%E5%B1%82%E4%B8%BB%E5%BC%A0"><span class="top-toc-list-text">摘要中的三层主张</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E5%AF%B9"><span class="top-toc-list-text">输入输出对</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%80%9F%E5%BA%A6%E5%8F%A3%E5%BE%84"><span class="top-toc-list-text">速度口径</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%B4%A1%E7%8C%AE%E4%B8%8E%E5%8F%AF%E6%A3%80%E9%AA%8C%E9%A2%84%E6%B5%8B"><span class="top-toc-list-text">贡献与可检验预测</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E7%9B%91%E7%9D%A3%E4%BF%A1%E5%8F%B7"><span class="top-toc-list-text">监督信号</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%85%89%E5%9C%BA%E7%B1%BB%E6%AF%94"><span class="top-toc-list-text">光场类比</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BB%8E%E7%BB%93%E8%AE%BA%E5%9B%9E%E6%9F%A5%E8%AF%81%E6%8D%AE"><span class="top-toc-list-text">从结论回查证据</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%B4%A8%E9%87%8F%E6%8E%A5%E8%BF%91"><span class="top-toc-list-text">质量接近</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6"><span class="top-toc-list-text">适用条件</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE%E8%A1%A8%E9%98%85%E8%AF%BB%E8%B7%AF%E7%BA%BF"><span class="top-toc-list-text">图表阅读路线</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E5%83%8F%E8%AF%81%E6%8D%AE"><span class="top-toc-list-text">图像证据</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%95%B0%E5%80%BC%E8%AF%81%E6%8D%AE"><span class="top-toc-list-text">数值证据</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-1-%E7%94%BB%E8%B4%A8%E4%B8%8E%E5%90%9E%E5%90%90"><span class="top-toc-list-text">图 1　画质与吞吐</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-2-%E4%B8%89%E7%A7%8D%E5%86%99%E5%85%A5"><span class="top-toc-list-text">图 2　三种写入</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-1"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-1"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-3-%E6%95%99%E5%B8%88%E4%B8%8E%E4%B8%89%E6%9D%A1%E6%B5%81"><span class="top-toc-list-text">图 3　教师与三条流</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-2"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-2"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-4-%E6%A2%AF%E5%BA%A6%E8%B4%A1%E7%8C%AE"><span class="top-toc-list-text">图 4　梯度贡献</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-3"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-3"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-5-%E5%AE%A4%E5%86%85%E5%A4%96%E7%BB%86%E8%8A%82"><span class="top-toc-list-text">图 5　室内外细节</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-4"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-4"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-6-%E5%9F%9F%E5%A4%96%E5%B1%80%E9%83%A8"><span class="top-toc-list-text">图 6　域外局部</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-5"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-5"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-7-%E5%B8%B8%E9%A9%BB%E7%8A%B6%E6%80%81"><span class="top-toc-list-text">图 7　常驻状态</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-6"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-6"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-8-%E6%9B%B4%E5%A4%9A%E5%AF%86%E9%9B%86%E8%A7%86%E5%9B%BE"><span class="top-toc-list-text">图 8　更多密集视图</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-7"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-7"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-9-%E7%A8%80%E7%96%8F%E5%8F%8C%E5%9B%BE"><span class="top-toc-list-text">图 9　稀疏双图</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-8"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-8"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-10-%E7%8E%AF%E7%BB%95%E5%9C%BA%E6%99%AF"><span class="top-toc-list-text">图 10　环绕场景</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-9"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-9"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-11-%E8%A1%97%E6%99%AF%E7%BB%86%E8%8A%82"><span class="top-toc-list-text">图 11　街景细节</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-10"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-10"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%9B%BE-12-%E8%B7%AF%E5%BE%84%E4%B8%8E%E5%AE%A4%E5%86%85"><span class="top-toc-list-text">图 12　路径与室内</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9B%BE%E6%84%8F%E4%B8%8E%E5%B8%83%E5%B1%80-11"><span class="top-toc-list-text">图意与布局</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E9%99%90%E5%BA%A6-11"><span class="top-toc-list-text">局部观察与限度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-1-%E5%AF%86%E9%9B%86%E8%A7%86%E5%9B%BE%E4%B8%BB%E7%BB%93%E6%9E%9C"><span class="top-toc-list-text">表 1　密集视图主结果</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-2-%E5%8F%8C%E5%9B%BE%E4%B8%BB%E7%BB%93%E6%9E%9C"><span class="top-toc-list-text">表 2　双图主结果</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-1"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-1"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-3-%E5%9F%9F%E5%A4%96%E5%85%AD%E5%8D%81%E5%9B%9B%E8%A7%86%E5%9B%BE"><span class="top-toc-list-text">表 3　域外六十四视图</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-2"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-2"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-4-%E7%BB%84%E4%BB%B6%E8%B7%AF%E5%BE%84"><span class="top-toc-list-text">表 4　组件路径</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-3"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-3"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-5-%E5%86%85%E5%BE%AA%E7%8E%AF%E6%AD%A5%E6%95%B0"><span class="top-toc-list-text">表 5　内循环步数</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-4"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-4"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-6-%E5%8F%8D%E9%A6%88%E4%B8%8E%E6%AE%8B%E5%B7%AE"><span class="top-toc-list-text">表 6　反馈与残差</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-5"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-5"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-7-%E8%AE%AD%E7%BB%83%E6%9D%A1%E4%BB%B6"><span class="top-toc-list-text">表 7　训练条件</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-6"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-6"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-8-%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="top-toc-list-text">表 8　复杂度</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-7"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-7"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-9-%E6%A8%A1%E5%9D%97%E7%BB%84%E6%88%90"><span class="top-toc-list-text">表 9　模块组成</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-8"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-8"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-10-%E5%9F%9F%E5%A4%96%E5%8D%81%E5%85%AD%E8%A7%86%E5%9B%BE"><span class="top-toc-list-text">表 10　域外十六视图</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-9"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-9"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-11-%E8%A7%84%E6%A8%A1%E4%B8%8A%E9%99%90"><span class="top-toc-list-text">表 11　规模上限</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-10"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-10"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-12-%E5%AE%B9%E9%87%8F%E5%88%86%E9%85%8D"><span class="top-toc-list-text">表 12　容量分配</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-11"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-11"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-13-%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="top-toc-list-text">表 13　初始化</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-12"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-12"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-14-%E6%98%BE%E5%AD%98%E4%B8%8E%E8%AE%AD%E7%BB%83"><span class="top-toc-list-text">表 14　显存与训练</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-13"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-13"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-15-%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%97%B6%E9%97%B4"><span class="top-toc-list-text">表 15　端到端时间</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-14"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-14"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%A1%A8-16-%E5%8F%8C%E5%9B%BE%E5%85%A8%E7%BB%93%E6%9E%9C"><span class="top-toc-list-text">表 16　双图全结果</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%A1%A8%E6%84%8F%E4%B8%8E%E8%AF%BB%E6%B3%95-15"><span class="top-toc-list-text">表意与读法</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E4%B8%8E%E8%BE%B9%E7%95%8C-15"><span class="top-toc-list-text">对照与边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BB%8E%E5%9B%BE%E4%BE%8B%E5%88%B0%E8%AF%81%E6%8D%AE%E9%93%BE"><span class="top-toc-list-text">从图例到证据链</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%9C%BA%E5%88%B6%E9%93%BE"><span class="top-toc-list-text">机制链</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%8D%E4%BE%8B"><span class="top-toc-list-text">反例</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BB%BB%E5%8A%A1%E5%92%8C%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B"><span class="top-toc-list-text">任务和代价模型</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B7%B2%E7%9F%A5%E6%9D%A1%E4%BB%B6"><span class="top-toc-list-text">已知条件</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%9F%A5%E8%AF%A2%E6%88%90%E6%9C%AC"><span class="top-toc-list-text">查询成本</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BF%9D%E7%95%99%E6%98%82%E8%B4%B5%E8%AE%A1%E7%AE%97%E7%9A%84%E7%90%86%E7%94%B1"><span class="top-toc-list-text">保留昂贵计算的理由</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BF%A1%E6%81%AF%E6%9D%A5%E6%BA%90"><span class="top-toc-list-text">信息来源</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%A8%A1%E6%80%81%E5%B7%AE%E5%BC%82"><span class="top-toc-list-text">模态差异</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%89%8D%E4%BA%BA%E6%8A%8A%E5%9C%BA%E6%99%AF%E5%AD%98%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="top-toc-list-text">前人把场景存在哪里</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%98%BE%E5%BC%8F%E5%87%A0%E4%BD%95"><span class="top-toc-list-text">显式几何</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%9A%90%E5%BC%8F%E8%A1%A8%E7%A4%BA"><span class="top-toc-list-text">隐式表示</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%88%86%E5%9D%97%E8%A7%A3%E7%A0%81%E4%B8%8E%E9%A2%84%E5%A1%AB"><span class="top-toc-list-text">分块解码与预填</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%B0%84%E7%BA%BF%E7%89%B9%E5%BE%81"><span class="top-toc-list-text">射线特征</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%AF%BB%E5%86%99%E9%A1%BA%E5%BA%8F"><span class="top-toc-list-text">读写顺序</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%8C%89%E7%AE%97%E6%B3%95-1-%E8%B7%9F%E8%B8%AA%E4%B8%80%E6%AC%A1%E8%AE%AD%E7%BB%83"><span class="top-toc-list-text">按算法 1 跟踪一次训练</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%86%85%E5%BE%AA%E7%8E%AF"><span class="top-toc-list-text">内循环</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%B8%89%E8%B7%AF%E6%9B%B4%E6%96%B0"><span class="top-toc-list-text">三路更新</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%8F%82%E6%95%B0%E5%88%9D%E5%A7%8B%E5%8C%96%E5%92%8C%E8%AE%AD%E7%BB%83%E6%98%BE%E5%AD%98"><span class="top-toc-list-text">参数、初始化和训练显存</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%BF%AB%E9%80%9F%E6%9D%83%E9%87%8D"><span class="top-toc-list-text">快速权重</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD"><span class="top-toc-list-text">反向传播</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%B1%80%E9%83%A8%E5%89%AF%E6%9C%AC%E6%8E%A8%E7%90%86"><span class="top-toc-list-text">局部副本推理</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%81%9A%E7%B1%BB"><span class="top-toc-list-text">聚类</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%B7%AF%E7%94%B1%E4%BB%A3%E4%BB%B7"><span class="top-toc-list-text">路由代价</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%BC%8F-15-%E7%9A%84%E7%BB%B4%E5%BA%A6%E4%B8%8E%E7%9B%91%E7%9D%A3"><span class="top-toc-list-text">式 1–5 的维度与监督</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%BC%A0%E9%87%8F%E5%BD%A2%E7%8A%B6"><span class="top-toc-list-text">张量形状</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%83%8F%E7%B4%A0%E9%87%8D%E6%8E%92"><span class="top-toc-list-text">像素重排</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%BC%8F-67-%E7%9A%84%E6%98%A0%E5%B0%84%E4%B8%8E%E9%80%80%E5%8C%96"><span class="top-toc-list-text">式 6–7 的映射与退化</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%A2%AF%E5%BA%A6%E5%BD%A2%E5%BC%8F"><span class="top-toc-list-text">梯度形式</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%85%8D%E5%AF%B9%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="top-toc-list-text">配对的作用</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%BC%8F-8-%E4%B8%8E%E5%8F%8C%E5%B1%82%E4%BC%98%E5%8C%96"><span class="top-toc-list-text">式 8 与双层优化</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%AE%8B%E5%B7%AE%E5%9B%9E%E5%BD%92"><span class="top-toc-list-text">残差回归</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%85%83%E6%A2%AF%E5%BA%A6"><span class="top-toc-list-text">元梯度</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AE%B9%E9%87%8F%E6%97%B6%E9%97%B4%E5%92%8C%E7%A9%BA%E9%97%B4"><span class="top-toc-list-text">容量、时间和空间</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6%E6%8E%A8%E5%AF%BC"><span class="top-toc-list-text">复杂度推导</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%94%B6%E6%94%AF%E5%B9%B3%E8%A1%A1"><span class="top-toc-list-text">收支平衡</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AF%86%E9%9B%86%E8%A7%86%E5%9B%BE%E8%AE%AD%E7%BB%83%E4%B8%8E%E6%B6%88%E8%9E%8D"><span class="top-toc-list-text">密集视图训练与消融</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%87%87%E6%A0%B7%E4%B8%8E%E6%97%A5%E7%A8%8B"><span class="top-toc-list-text">采样与日程</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%AF%B9%E7%85%A7%E8%AE%BE%E8%AE%A1"><span class="top-toc-list-text">对照设计</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%8F%8C%E5%9B%BE%E4%B8%8E%E8%B7%A8%E5%9F%9F%E5%8D%8F%E8%AE%AE"><span class="top-toc-list-text">双图与跨域协议</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%8C%E5%9B%BE%E9%80%82%E9%85%8D"><span class="top-toc-list-text">双图适配</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%9B%B6%E6%A0%B7%E6%9C%AC"><span class="top-toc-list-text">零样本</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AE%B9%E9%87%8F%E4%B8%8E%E9%83%A8%E7%BD%B2%E5%8F%96%E8%88%8D"><span class="top-toc-list-text">容量与部署取舍</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%A4%8D%E5%88%B6%E5%92%8C%E5%8A%A0%E5%AE%BD"><span class="top-toc-list-text">复制和加宽</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%98%BE%E5%AD%98%E5%8F%A3%E5%BE%84"><span class="top-toc-list-text">显存口径</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%BB%93%E8%AE%BA%E5%BC%BA%E5%BA%A6%E4%B8%8E%E5%B1%80%E9%99%90"><span class="top-toc-list-text">结论强度与局限</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%B4%A1%E7%8C%AE%E8%AF%81%E6%8D%AE%E7%9F%A9%E9%98%B5"><span class="top-toc-list-text">贡献证据矩阵</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%A4%96%E6%8E%A8%E8%BE%B9%E7%95%8C"><span class="top-toc-list-text">外推边界</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E9%99%84%E5%BD%95%E4%B8%8E%E8%A6%86%E7%9B%96%E5%A4%8D%E6%A0%B8"><span class="top-toc-list-text">附录与覆盖复核</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%AF%E8%BF%BD%E6%BA%AF%E8%8C%83%E5%9B%B4"><span class="top-toc-list-text">可追溯范围</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BB%8D%E5%BE%85%E6%BE%84%E6%B8%85"><span class="top-toc-list-text">仍待澄清</span></a></li></ol></li></ol></li><li class="top-toc-list-item top-toc-list-level-1"><a class="top-toc-list-link" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%E5%AD%A6%E4%B9%A0%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0"><span class="top-toc-list-text">第二部分：学习与研究笔记</span></a></li><li class="top-toc-list-item top-toc-list-level-1"><a class="top-toc-list-link" href="#ttb-%E5%AD%A6%E4%B9%A0%E4%B8%8E%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0"><span class="top-toc-list-text">TTB 学习与研究笔记</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%80%E6%AC%A1%E5%86%99%E5%85%A5%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E6%8D%9F%E5%AE%B3%E5%8F%A6%E4%B8%80%E6%AC%A1%E8%AF%BB%E5%8F%96"><span class="top-toc-list-text">一次写入为什么会损害另一次读取</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%A4%9A%E6%9B%B4%E6%96%B0%E5%87%A0%E6%AD%A5%E8%83%BD%E8%A1%A5%E6%95%91%E4%BB%80%E4%B9%88"><span class="top-toc-list-text">多更新几步能补救什么</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#cross-paper%E6%BD%9C%E5%9C%A8%E8%B7%A8%E6%96%87%E7%8C%AE%E5%85%B3%E8%81%94%E7%B4%A2%E5%BC%95"><span class="top-toc-list-text">CROSS-PAPER：潜在跨文献关联索引</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#topic-%E4%BB%A5%E8%B7%A8%E8%A7%86%E5%9B%BE%E8%81%9A%E5%90%88%E7%89%B9%E5%BE%81%E7%9B%91%E7%9D%A3%E5%9C%BA%E6%99%AF%E5%BF%AB%E6%9D%83%E9%87%8D"><span class="top-toc-list-text">Topic:
+以跨视图聚合特征监督场景快权重</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#topic-%E6%8C%89%E8%A7%86%E8%A7%92%E5%88%86%E7%BB%84%E5%88%86%E9%85%8D%E5%9C%BA%E6%99%AF%E5%AE%B9%E9%87%8F"><span class="top-toc-list-text">Topic: 按视角分组分配场景容量</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%80%E8%88%AC%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91%E8%AE%A9%E5%AE%B9%E9%87%8F%E8%B7%9F%E9%9A%8F%E8%A7%86%E8%A7%92%E5%86%B2%E7%AA%81"><span class="top-toc-list-text">一般研究方向：让容量跟随视角冲突</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%89%E4%B8%AA%E5%8F%AF%E4%BB%A5%E6%8E%A8%E7%BF%BB%E7%9A%84%E5%81%87%E8%AE%BE"><span class="top-toc-list-text">三个可以推翻的假设</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BC%98%E5%85%88%E4%B8%80%E5%88%86%E7%BB%84%E6%94%B6%E7%9B%8A%E7%A9%B6%E7%AB%9F%E6%9D%A5%E8%87%AA%E5%AE%B9%E9%87%8F%E8%BF%98%E6%98%AF%E5%B1%80%E9%83%A8%E6%80%A7"><span class="top-toc-list-text">优先一：分组收益究竟来自容量还是局部性</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BC%98%E5%85%88%E4%BA%8C%E7%A1%AC%E8%B7%AF%E7%94%B1%E8%83%BD%E5%90%A6%E5%9C%A8%E9%9D%99%E6%80%81%E5%9C%BA%E6%99%AF%E4%BA%A7%E7%94%9F%E5%8F%AF%E8%A7%81%E8%B7%B3%E5%8F%98"><span class="top-toc-list-text">优先二：硬路由能否在静态场景产生可见跳变</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BC%98%E5%85%88%E4%B8%89%E5%86%85%E5%BE%AA%E7%8E%AF%E7%A9%B6%E7%AB%9F%E5%8F%97%E7%9B%AE%E6%A0%87%E8%BF%98%E6%98%AF%E6%AD%A5%E6%95%B0%E9%A9%B1%E5%8A%A8"><span class="top-toc-list-text">优先三：内循环究竟受目标还是步数驱动</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%94%A8%E4%B8%80%E6%AE%B5%E7%9B%B8%E6%9C%BA%E6%BC%AB%E6%B8%B8%E6%A3%80%E9%AA%8C%E7%90%86%E8%A7%A3"><span class="top-toc-list-text">用一段相机漫游检验理解</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%9C%AF%E8%AF%AD%E4%B8%8E%E5%AE%B9%E6%98%93%E6%B7%B7%E6%B7%86%E7%9A%84%E5%AF%B9%E8%B1%A1"><span class="top-toc-list-text">术语与容易混淆的对象</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%9D%A5%E6%BA%90%E8%AF%81%E6%8D%AE%E4%B8%8E%E6%9C%AA%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4"><span class="top-toc-list-text">来源、证据与未验证范围</span></a></li></ol></li></ol>
+    </nav>
+</details>
+
+                <p><a href="/Hexo/TTB/">返回论文概览</a></p>
+<!-- PAPER-METADATA BEGIN -->
+<p><strong>论文版本：</strong>
+arXiv:2611.17331v1（2026-11-12）；核验时为最新版（2026-12-21）。</p>
+<p><strong>官方资源：</strong> <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.17331">arXiv</a> | <a
+target="_blank" rel="noopener" href="https://arxiv.org/pdf/2611.17331v1">PDF</a> | <a
+target="_blank" rel="noopener" href="https://test-time-baking.github.io/">Project Page</a> | <a
+target="_blank" rel="noopener" href="https://github.com/NVlabs/DVSM">Code</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/nvidia/DVSM">Model</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/spaces/nvidia/DVSM">Demo</a></p>
+<!-- PAPER-METADATA END -->
+<h1 id="第一部分论文精读报告">第一部分：论文精读报告</h1>
+<h1 id="ttb-论文完整精读报告">TTB 论文完整精读报告</h1>
+<!-- PAPER-METADATA BEGIN -->
+<p><strong>论文版本：</strong>
+arXiv:2611.17331v1（2026-11-12）；核验时为最新版（2026-12-21）。</p>
+<p><strong>官方资源：</strong> <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.17331">arXiv</a> | <a
+target="_blank" rel="noopener" href="https://arxiv.org/pdf/2611.17331v1">PDF</a> | <a
+target="_blank" rel="noopener" href="https://test-time-baking.github.io/">Project Page</a> | <a
+target="_blank" rel="noopener" href="https://github.com/NVlabs/DVSM">Code</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/nvidia/DVSM">Model</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/spaces/nvidia/DVSM">Demo</a></p>
+<!-- PAPER-METADATA END -->
+<blockquote>
+<p>TTB: Test-time Baking for Efficient Rendering of Decoder-only View
+Synthesis Models</p>
+<p>Chin-Yang Lin 等九位作者，arXiv:2611.17331v1，PDF 第 1–30 页。</p>
+</blockquote>
+<!-- PTH:BEGIN INIT -->
+<h2 id="原件与阅读地图">原件与阅读地图</h2>
+<p><em>原文定位　PDF 第 1–30 页</em></p>
+<h3 id="版本依据">版本依据</h3>
+<p>以首页 2611.17331v1 印记、题名和作者确认版本。正文 1–10
+页，参考文献跨第 10–14 页，补充材料第 15–30 页。HTML 只辅助定位，TeX
+无独立版本印记。原图按 PDF 版面定位，文中插图为 300 DPI
+有损展示副本，不能用于像素测量。图表原题注在对应页，以下按图表逐项译述。</p>
+<h3 id="图表定位">图表定位</h3>
+<p>正文含图 1–6、表 1–6，附录含图 7–12、表 7–16 和算法
+1。视频与交互查看器未作证据。除标出的背景知识、推断、评价及待证问题外，方法和数值均转述原文。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th style="text-align: right;">页码</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Figure 1</td>
+<td style="text-align: right;">1</td>
+<td>导览</td>
+</tr>
+<tr>
+<td>Figure 2</td>
+<td style="text-align: right;">2</td>
+<td>引言</td>
+</tr>
+<tr>
+<td>Figure 3</td>
+<td style="text-align: right;">4</td>
+<td>方法</td>
+</tr>
+<tr>
+<td>Figure 4</td>
+<td style="text-align: right;">6</td>
+<td>方法</td>
+</tr>
+<tr>
+<td>Figure 5</td>
+<td style="text-align: right;">7</td>
+<td>实验</td>
+</tr>
+<tr>
+<td>Table 1</td>
+<td style="text-align: right;">7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Table 2</td>
+<td style="text-align: right;">7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Figure 6</td>
+<td style="text-align: right;">8</td>
+<td>实验</td>
+</tr>
+<tr>
+<td>Table 3</td>
+<td style="text-align: right;">8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Table 4</td>
+<td style="text-align: right;">9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Table 5</td>
+<td style="text-align: right;">9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Table 6</td>
+<td style="text-align: right;">9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Algorithm 1</td>
+<td style="text-align: right;">16</td>
+<td>A.2</td>
+</tr>
+<tr>
+<td>Table 7</td>
+<td style="text-align: right;">19</td>
+<td>B.1</td>
+</tr>
+<tr>
+<td>Table 8</td>
+<td style="text-align: right;">20</td>
+<td>B.2</td>
+</tr>
+<tr>
+<td>Table 9</td>
+<td style="text-align: right;">20</td>
+<td>B.3</td>
+</tr>
+<tr>
+<td>Table 10</td>
+<td style="text-align: right;">21</td>
+<td>C.2</td>
+</tr>
+<tr>
+<td>Table 11</td>
+<td style="text-align: right;">22</td>
+<td>C.3</td>
+</tr>
+<tr>
+<td>Table 12</td>
+<td style="text-align: right;">22</td>
+<td>C.4</td>
+</tr>
+<tr>
+<td>Table 13</td>
+<td style="text-align: right;">22</td>
+<td>C.5</td>
+</tr>
+<tr>
+<td>Table 14</td>
+<td style="text-align: right;">23</td>
+<td>C.6</td>
+</tr>
+<tr>
+<td>Table 15</td>
+<td style="text-align: right;">23</td>
+<td>C.6</td>
+</tr>
+<tr>
+<td>Figure 7</td>
+<td style="text-align: right;">24</td>
+<td>C.7</td>
+</tr>
+<tr>
+<td>Table 16</td>
+<td style="text-align: right;">25</td>
+<td>C.1/D.2</td>
+</tr>
+<tr>
+<td>Figure 8</td>
+<td style="text-align: right;">26</td>
+<td>D.1</td>
+</tr>
+<tr>
+<td>Figure 9</td>
+<td style="text-align: right;">27</td>
+<td>D.2</td>
+</tr>
+<tr>
+<td>Figure 10</td>
+<td style="text-align: right;">28</td>
+<td>D.3</td>
+</tr>
+<tr>
+<td>Figure 11</td>
+<td style="text-align: right;">29</td>
+<td>D.3</td>
+</tr>
+<tr>
+<td>Figure 12</td>
+<td style="text-align: right;">30</td>
+<td>D.3</td>
+</tr>
+</tbody>
+</table>
+<!-- PTH:END INIT -->
+<!-- PTH:BEGIN TITLE -->
+<h2 id="怎样理解-test-time-baking">怎样理解 Test-time Baking</h2>
+<p><em>原文定位　PDF 第 1、4–5 页</em></p>
+<h3 id="场景状态">场景状态</h3>
+<p>Test-time Baking
+可译为测试时烘焙。给定一个新场景，先用已经训练好的网络处理其相机和图像，再花少量梯度更新把本场景的跨视图特征存入逐层小网络。随后移动虚拟相机，改变的是查询，已经写好的权重可复用。</p>
+<h3 id="解码器">解码器</h3>
+<p>Decoder-only
+指预填和查询共用一套解码器。背景知识：这里的渲染是根据给定相机回归
+RGB，标题没有要求生成显式网格，也没有承诺更便宜的首次建场。</p>
+<!-- PTH:END TITLE -->
+<!-- PTH:BEGIN ABSTRACT -->
+<h2 id="摘要中的三层主张">摘要中的三层主张</h2>
+<p><em>原文定位　PDF 第 1、5–6 页</em></p>
+<h3 id="输入输出对">输入输出对</h3>
+<p>带键值缓存的视图合成模型可以反复检索原始上下文。直接改用测试时训练层会损失质量。作者先改变快权重拟合的输出，使其包含多视图信息；再改变拟合的输入，让准备阶段的查询和真正渲染时一样只从相机出发。两处改动分别对应表
+4 的 b→d 与 b→c。</p>
+<h3 id="速度口径">速度口径</h3>
+<p>摘要的最高 23 倍来自吞吐量之比。表 1 的 64 输入视图列给出 23 对 1
+FPS。若把首帧等待算进去，表 15 的 65.0 秒反而超过 61.0
+秒。两个量的分母不同。</p>
+<!-- PTH:END ABSTRACT -->
+<!-- PTH:BEGIN CONTRIB -->
+<h2 id="贡献与可检验预测">贡献与可检验预测</h2>
+<p><em>原文定位　PDF 第 2–3、9 页</em></p>
+<h3 id="监督信号">监督信号</h3>
+<p>第一项改变写入目标，预测多视角信息对更多查询有用，可看图
+4；第二项给每台相机建两种表示，使读写输入一致，可看图 2。表 4
+分别检验二者是否能提高峰值信噪比。</p>
+<h3 id="光场类比">光场类比</h3>
+<p>第三项把射线块特征到外观特征的拟合类比成潜空间光场优化。若解释成立，继续压低拟合误差应有价值。表
+5
+在固定均方误差下增加步数确有小幅收益，但没有直接测量光场或证明收敛。</p>
+<!-- PTH:END CONTRIB -->
+<!-- PTH:BEGIN CONCLUSION -->
+<h2 id="从结论回查证据">从结论回查证据</h2>
+<p><em>原文定位　PDF 第 9–10、22–23 页</em></p>
+<h3 id="质量接近">质量接近</h3>
+<p>作者概括为接近 DVSM 画质、保持快权重读取速度。在 64
+视图主实验，单副本 PSNR 低 0.91 dB；用局部副本后反超 0.22
+dB，感知距离仍高 0.004。接近不等于所有指标都获胜。</p>
+<h3 id="适用条件">适用条件</h3>
+<p>同场景反复渲染才可能摊薄准备成本。固定容量会饱和，分组增加常驻状态。作者对其他长上下文任务的期待没有在这里得到实验验证。</p>
+<!-- PTH:END CONCLUSION -->
+<!-- PTH:BEGIN FIG-OVERVIEW -->
+<h2 id="图表阅读路线">图表阅读路线</h2>
+<p><em>原文定位　PDF 第 1–9、19–30 页</em></p>
+<h3 id="图像证据">图像证据</h3>
+<p>图 1 给出速度和画质目标，图 2–4 拆解输入、写入和读取，图 5–6
+看细节，图 7 看常驻状态，图 8–12
+检验更多场景。阅读局部放大时先看蓝框在哪里，再看同一位置的参照图 GT
+和预测。</p>
+<h3 id="数值证据">数值证据</h3>
+<p>表 1–3 给出主结果，4–6 拆组件，7–9 检查可比性，10–13
+改输入和容量，14–15 拆时间与显存，16 补双图。背景知识：PSNR 以 dB
+报告，越高表示像素均方误差越小；SSIM 衡量结构相似度，越高越好；LPIPS
+衡量深层特征距离，越低越好。示例图不能替代平均指标。</p>
+<!-- PTH:END FIG-OVERVIEW -->
+<!-- PTH:BEGIN FIG-01 -->
+<h2 id="图-1-画质与吞吐">图 1　画质与吞吐</h2>
+<p><em>原文定位　PDF 第 1 页</em></p>
+<h3 id="图意与布局">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_01.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 1 展示副本" />
+<figcaption aria-hidden="true">图 1 展示副本</figcaption>
+</figure>
+<p>左侧展示不同输入规模的建筑、红色装饰、桌面和消防栓；右侧横轴为
+PSNR，纵轴为每秒帧数，点的大小区分 16、32、64
+张。作者强调以注意力监督快权重可把可泛化前馈合成推向图中速度与画质的前沿。</p>
+<h3 id="局部观察与限度">局部观察与限度</h3>
+<p>沿 DVSM
+蓝色圆点看，输入增多使质量向右移、帧率下移；绿色点横向移动仍约 23
+FPS。LaCT 约 10，LVSM 约
+20，后者更靠左。右侧箭头只比较渲染。没有计入准备时间，也不能把前沿外推到未画的方法。</p>
+<!-- PTH:END FIG-01 -->
+<!-- PTH:BEGIN FIG-02 -->
+<h2 id="图-2-三种写入">图 2　三种写入</h2>
+<p><em>原文定位　PDF 第 2 页</em></p>
+<h3 id="图意与布局-1">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_02.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 2 展示副本" />
+<figcaption aria-hidden="true">图 2 展示副本</figcaption>
+</figure>
+<p>三列分别给出键值绑定、只有注意力目标、再加入配对的内循环。上方箭头表示快权重怎样被更新，下方为第
+1、4、7 块的 t-SNE
+投影。左列从含图像的特征产生键和值，中列把值换成跨视图输出，右列额外建立只有相机的写入输入。</p>
+<h3 id="局部观察与限度-1">局部观察与限度</h3>
+<p>左、中列早期红蓝点分离，后期逐步混合；右列第一块已交织。将 RGB
+移到提供监督的一侧，削弱了模型靠图像内容识别训练样本的机会。背景知识：二维邻域投影会扭曲全局距离，混合不能证明高维分布相同，也没有量化因果效应。</p>
+<!-- PTH:END FIG-02 -->
+<!-- PTH:BEGIN FIG-03 -->
+<h2 id="图-3-教师与三条流">图 3　教师与三条流</h2>
+<p><em>原文定位　PDF 第 4 页</em></p>
+<h3 id="图意与布局-2">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_03.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 3 展示副本" />
+<figcaption aria-hidden="true">图 3 展示副本</figcaption>
+</figure>
+<p>上方重建分红色图像加相机流、黄色相机流，下方橙色流代表新相机。每块从视图内注意力和第一个前馈层出发，中央虚框用均方误差更新多层感知机，右端第二个前馈层继续处理。这样的块叠放多次。</p>
+<h3 id="局部观察与限度-2">局部观察与限度</h3>
+<p>沿中央向下的更新箭头看，场景信息通过更新后的参数送往新查询。黄色流也读取它，红色流接收反馈。右侧渲染损失在训练时穿过整个写入过程。图示把全局读取由随上下文长度线性增加变为常数，局部注意力仍随单图分辨率增加。真实目标还含式
+8 的残差。</p>
+<!-- PTH:END FIG-03 -->
+<!-- PTH:BEGIN FIG-04 -->
+<h2 id="图-4-梯度贡献">图 4　梯度贡献</h2>
+<p><em>原文定位　PDF 第 6 页</em></p>
+<h3 id="图意与布局-3">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_04.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 4 展示副本" />
+<figcaption aria-hidden="true">图 4 展示副本</figcaption>
+</figure>
+<p>第 7 块，16
+张输入图。纵轴是输入梯度显著性所给的贡献百分比，横轴是每个输出位置排序后的名次，再跨位置平均。青线为跨视图目标，红线为线性值投影。</p>
+<h3 id="局部观察与限度-3">局部观察与限度</h3>
+<p>最高名次红线约 16%，青线约 13%；第 8–11
+名青线更高，末端又接近。一个写入目标先混合多视图可以解释中间名次占比变大。不同位置的第一名未必是同一台相机，显著性也不等于删除该图后的损失变化。</p>
+<!-- PTH:END FIG-04 -->
+<!-- PTH:BEGIN FIG-05 -->
+<h2 id="图-5-室内外细节">图 5　室内外细节</h2>
+<p><em>原文定位　PDF 第 7 页</em></p>
+<h3 id="图意与布局-4">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_05.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 5 展示副本" />
+<figcaption aria-hidden="true">图 5 展示副本</figcaption>
+</figure>
+<p>DL3DV
+的三行从左侧整图定位到真值、DVSM、LaCT、LVSM、线性目标版和完整模型的裁片。作者关注在保留快速读取时能否恢复细结构。</p>
+<h3 id="局部观察与限度-4">局部观察与限度</h3>
+<p>上行看扶手和窗框斜线，中行看建筑边缘和竖杆，下行看暖气格栅条纹。完整模型和
+DVSM 保留更多分离线条，LVSM
+局部趋于平滑，线性版本仍可见纹理。三幅选例无法说明细节真实率或时间稳定性。</p>
+<!-- PTH:END FIG-05 -->
+<!-- PTH:BEGIN FIG-06 -->
+<h2 id="图-6-域外局部">图 6　域外局部</h2>
+<p><em>原文定位　PDF 第 8 页</em></p>
+<h3 id="图意与布局-5">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_06.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 6 展示副本" />
+<figcaption aria-hidden="true">图 6 展示副本</figcaption>
+</figure>
+<p>野外数据按列给出真值与五个模型，每个单元同时标出原位置与放大区域。题注意在检验跨域后是否仍有相近的细节表现。</p>
+<h3 id="局部观察与限度-5">局部观察与限度</h3>
+<p>上行链环与地面边界、中行长椅平行条、下行栏杆是三种频率不同的结构。对比可见完整模型仍能分辨横条，部分对照的栏杆粘连。不能从边缘锐利单独推定整体几何正确，需并看表
+3。</p>
+<!-- PTH:END FIG-06 -->
+<!-- PTH:BEGIN FIG-07 -->
+<h2 id="图-7-常驻状态">图 7　常驻状态</h2>
+<p><em>原文定位　PDF 第 24 页</em></p>
+<h3 id="图意与布局-6">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_07.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 7 展示副本" />
+<figcaption aria-hidden="true">图 7 展示副本</figcaption>
+</figure>
+<p>单张
+A100，544×960。横向输入数按倍增排列，纵向是场景表示大小的对数刻度。红色实点为
+DVSM，空心点为超过 80 GB
+显存条件后的线性外推；蓝方块是单份，橙三角是平均每 16 视图一份。</p>
+<h3 id="局部观察与限度-6">局部观察与限度</h3>
+<p>单份约 324 MB 不变，复制版每翻倍约多一倍。64 视图时单份约节省到原来的
+1/85，四份就是约
+1/21。空心点没有实测成功的含义，常驻状态也不含激活、模型参数等峰值开销。</p>
+<!-- PTH:END FIG-07 -->
+<!-- PTH:BEGIN FIG-08 -->
+<h2 id="图-8-更多密集视图">图 8　更多密集视图</h2>
+<p><em>原文定位　PDF 第 26 页</em></p>
+<h3 id="图意与布局-7">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_08.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 8 展示副本" />
+<figcaption aria-hidden="true">图 8 展示副本</figcaption>
+</figure>
+<p>DL3DV 补充对比，左为定位图，随后是真值、完整、线性目标、DVSM、LaCT 和
+LVSM。图注指定 64 张输入。</p>
+<h3 id="局部观察与限度-7">局部观察与限度</h3>
+<p>逐行查看窗格、树叶、石柱、游乐设施的网线与金属椅背。叶片容易变成平滑色块，网线则容易断开。后两列的模糊在椅背交点尤其明显。D.1
+提及多种输入数，这张图按本页题注解读，不擅自给每行重分数量。</p>
+<!-- PTH:END FIG-08 -->
+<!-- PTH:BEGIN FIG-09 -->
+<h2 id="图-9-稀疏双图">图 9　稀疏双图</h2>
+<p><em>原文定位　PDF 第 27 页</em></p>
+<h3 id="图意与布局-8">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_09.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 9 展示副本" />
+<figcaption aria-hidden="true">图 9 展示副本</figcaption>
+</figure>
+<p>Re10K 双图稀疏条件。三列从左到右是真值、本文模型、仅解码器 LVSM。</p>
+<h3 id="局部观察与限度-8">局部观察与限度</h3>
+<p>卧室灯具和床头、俯拍绿篱、第二间卧室床单、庭院树干及楼梯踏板分别检验轮廓与纹理。第三行右列几乎没有结构，第四行差异小得多。D.2
+提及 DVSM，但此图列名没有 DVSM，不能用右列代指它。</p>
+<!-- PTH:END FIG-09 -->
+<!-- PTH:BEGIN FIG-10 -->
+<h2 id="图-10-环绕场景">图 10　环绕场景</h2>
+<p><em>原文定位　PDF 第 28 页</em></p>
+<h3 id="图意与布局-9">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_10.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 10 展示副本" />
+<figcaption aria-hidden="true">图 10 展示副本</figcaption>
+</figure>
+<p>MipNeRF360，64
+输入的零样本结果。左侧蓝框定位，右侧依次给出真值、完整模型、线性目标和
+LagerNVS。</p>
+<h3 id="局部观察与限度-9">局部观察与限度</h3>
+<p>砖墙窗框、车架、花坛、石墙、网格与树根逐行展示直边和不规则纹理。第五行重复网格最便于观察线条合并，花坛则存在不同程度的软化。这张图没有
+DVSM 列，不能据此做该项直接视觉排名。</p>
+<!-- PTH:END FIG-10 -->
+<!-- PTH:BEGIN FIG-11 -->
+<h2 id="图-11-街景细节">图 11　街景细节</h2>
+<p><em>原文定位　PDF 第 29 页</em></p>
+<h3 id="图意与布局-10">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_11.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 11 展示副本" />
+<figcaption aria-hidden="true">图 11 展示副本</figcaption>
+</figure>
+<p>Free，64 输入，零样本。真值、完整与线性版本、DVSM、LagerNVS
+并排，蓝框指向局部。</p>
+<h3 id="局部观察与限度-10">局部观察与限度</h3>
+<p>从告示文字、车轮、树枝、草地到网栏、楼梯和排水格栅，最后三行尤其便于查找重复结构是否被抹平。最右列多处模糊。第一行能看出笔画并不保证逐字正确，原文也未报告文字识别准确率。</p>
+<!-- PTH:END FIG-11 -->
+<!-- PTH:BEGIN FIG-12 -->
+<h2 id="图-12-路径与室内">图 12　路径与室内</h2>
+<p><em>原文定位　PDF 第 30 页</em></p>
+<h3 id="图意与布局-11">图意与布局</h3>
+<figure>
+<img src="/Hexo/TTB/Figures/Figure_12.jpg" srcset="/Hexo/img/loading.gif" lazyload alt="图 12 展示副本" />
+<figcaption aria-hidden="true">图 12 展示副本</figcaption>
+</figure>
+<p>Hike，64
+输入，零样本。列序沿用上一图。雪地高亮和建筑细线考验反差很大的区域。</p>
+<h3 id="局部观察与限度-11">局部观察与限度</h3>
+<p>依次看树冠、立柱、长栏、木平台、岩石和室内门框。中间几列在长直边上接近，岩石细纹仍有差别，最右侧门框更软。这里只能判断抽样视点；硬切换是否产生闪烁需要连续轨迹。</p>
+<!-- PTH:END FIG-12 -->
+<!-- PTH:BEGIN TABLE-01 -->
+<h2 id="表-1-密集视图主结果">表 1　密集视图主结果</h2>
+<p><em>原文定位　PDF 第 7 页</em></p>
+<h3 id="表意与读法">表意与读法</h3>
+<p>DL3DV，960p。按输入数拆开原表，Time 是场景准备，FPS 是后续渲染。Ours
+为单份，duplicate 为分组，双减号为线性目标，横杠为未列值。</p>
+<p><strong>16 张输入</strong></p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+<th>准备(s)</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3DGS</td>
+<td>21.20</td>
+<td>0.708</td>
+<td>0.264</td>
+<td>&gt;600s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>22.66</td>
+<td>0.740</td>
+<td>0.292</td>
+<td>0.4s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM++</td>
+<td>24.40</td>
+<td>0.795</td>
+<td>0.231</td>
+<td>1.6s</td>
+<td>14</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>23.60</td>
+<td>0.784</td>
+<td>0.255</td>
+<td>3.6s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>LVSM</td>
+<td>22.18</td>
+<td>0.694</td>
+<td>0.351</td>
+<td>3.8s</td>
+<td>20</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>24.70</td>
+<td>0.793</td>
+<td>0.224</td>
+<td>1.9s</td>
+<td>10</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>26.86</td>
+<td>0.852</td>
+<td>0.170</td>
+<td>4.4s</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>26.26</td>
+<td>0.833</td>
+<td>0.191</td>
+<td>1.9s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>27.00</td>
+<td>0.849</td>
+<td>0.177</td>
+<td>5.4s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours (duplicate)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>32 张输入</strong></p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+<th>准备(s)</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3DGS</td>
+<td>23.60</td>
+<td>0.779</td>
+<td>0.213</td>
+<td>&gt;600s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>24.10</td>
+<td>0.783</td>
+<td>0.254</td>
+<td>1s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM++</td>
+<td>26.43</td>
+<td>0.846</td>
+<td>0.180</td>
+<td>4.7s</td>
+<td>14</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>25.07</td>
+<td>0.822</td>
+<td>0.215</td>
+<td>7.2s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>LVSM</td>
+<td>22.24</td>
+<td>0.691</td>
+<td>0.352</td>
+<td>15s</td>
+<td>20</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>26.90</td>
+<td>0.837</td>
+<td>0.185</td>
+<td>3.7s</td>
+<td>10</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>29.13</td>
+<td>0.893</td>
+<td>0.129</td>
+<td>15s</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>28.12</td>
+<td>0.867</td>
+<td>0.158</td>
+<td>3.7s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>28.92</td>
+<td>0.882</td>
+<td>0.145</td>
+<td>18s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours (duplicate)</td>
+<td>29.26</td>
+<td>0.890</td>
+<td>0.136</td>
+<td>18s</td>
+<td>23</td>
+</tr>
+</tbody>
+</table>
+<p><strong>64 张输入</strong></p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+<th>准备(s)</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3DGS</td>
+<td>26.43</td>
+<td>0.854</td>
+<td>0.167</td>
+<td>&gt;600s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>24.77</td>
+<td>0.804</td>
+<td>0.239</td>
+<td>3s</td>
+<td>&gt;50</td>
+</tr>
+<tr>
+<td>LongLRM++</td>
+<td>27.30</td>
+<td>0.869</td>
+<td>0.161</td>
+<td>16s</td>
+<td>14</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>25.95</td>
+<td>0.844</td>
+<td>0.195</td>
+<td>15s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>LVSM</td>
+<td>21.96</td>
+<td>0.678</td>
+<td>0.364</td>
+<td>59s</td>
+<td>20</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>28.30</td>
+<td>0.857</td>
+<td>0.169</td>
+<td>7.3s</td>
+<td>10</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>31.11</td>
+<td>0.920</td>
+<td>0.104</td>
+<td>60s</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>29.29</td>
+<td>0.882</td>
+<td>0.144</td>
+<td>7.5s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>30.20</td>
+<td>0.897</td>
+<td>0.131</td>
+<td>65s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours (duplicate)</td>
+<td>31.33</td>
+<td>0.919</td>
+<td>0.108</td>
+<td>65s</td>
+<td>23</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界">对照与边界</h3>
+<p>16 张时单份比 DVSM 高 0.14 dB，SSIM 和 LPIPS 却略逊。到 64
+张，单份差距变成 −0.91 dB，复制版补回 1.13 dB。对 LaCT，单份多 1.90
+dB、吞吐为 2.3 倍，但准备多 57.7 秒。若场景不断更换，后者会主导。</p>
+<!-- PTH:END TABLE-01 -->
+<!-- PTH:BEGIN TABLE-02 -->
+<h2 id="表-2-双图主结果">表 2　双图主结果</h2>
+<p><em>原文定位　PDF 第 7 页</em></p>
+<h3 id="表意与读法-1">表意与读法</h3>
+<p>Re10K 双图 512×512。把横向三元组展开，Dec.-only 指仅解码器 LVSM。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>28.55</td>
+<td>0.894</td>
+<td>0.173</td>
+</tr>
+<tr>
+<td>Dec.-only</td>
+<td>29.53</td>
+<td>0.904</td>
+<td>0.141</td>
+</tr>
+<tr>
+<td>Eff. LVSM</td>
+<td>29.86</td>
+<td>0.905</td>
+<td>0.147</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>31.17</td>
+<td>0.924</td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>31.00</td>
+<td>0.921</td>
+<td>0.130</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>31.28</td>
+<td>0.926</td>
+<td>0.127</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-1">对照与边界</h3>
+<p>相对 DVSM，完整模型三项变化为 +0.11、+0.002、−0.002。线性版又低 0.28
+dB。小差距没有置信区间，不能据此称稳定胜出。表 16
+重复这一组，不能当作第二次独立试验。</p>
+<!-- PTH:END TABLE-02 -->
+<!-- PTH:BEGIN TABLE-03 -->
+<h2 id="表-3-域外六十四视图">表 3　域外六十四视图</h2>
+<p><em>原文定位　PDF 第 8 页</em></p>
+<h3 id="表意与读法-2">表意与读法</h3>
+<p>64 张域外输入。每格依次为
+PSNR、SSIM、LPIPS。两种输入尺度分开比较，参数按百万计。</p>
+<p><strong>518,400 像素</strong></p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>模型</th>
+<th>参数</th>
+<th>MipNeRF360</th>
+<th>Free</th>
+<th>Hike</th>
+<th>准备</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>165M</td>
+<td>20.07 / 0.459 / 0.559</td>
+<td>20.27 / 0.517 / 0.444</td>
+<td>18.60 / 0.433 / 0.502</td>
+<td>59s</td>
+<td>20</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>379M</td>
+<td>23.01 / 0.557 / 0.435</td>
+<td>24.61 / 0.680 / 0.265</td>
+<td>22.39 / 0.648 / 0.305</td>
+<td>7.3s</td>
+<td>10</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>163M</td>
+<td>24.76 / 0.660 / 0.337</td>
+<td>25.57 / 0.756 / 0.205</td>
+<td>23.10 / 0.697 / 0.262</td>
+<td>60s</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>244M</td>
+<td>23.93 / 0.597 / 0.397</td>
+<td>25.28 / 0.708 / 0.253</td>
+<td>22.53 / 0.660 / 0.300</td>
+<td>7.5s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>271M</td>
+<td>24.49 / 0.624 / 0.375</td>
+<td>26.05 / 0.744 / 0.225</td>
+<td>23.77 / 0.707 / 0.259</td>
+<td>65s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours (duplicate)</td>
+<td>271M</td>
+<td>25.05 / 0.667 / 0.341</td>
+<td>26.82 / 0.800 / 0.187</td>
+<td>25.37 / 0.782 / 0.195</td>
+<td>65s</td>
+<td>23</td>
+</tr>
+</tbody>
+</table>
+<p><strong>长边 512</strong></p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>模型</th>
+<th>参数</th>
+<th>MipNeRF360</th>
+<th>Free</th>
+<th>Hike</th>
+<th>准备</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LagerNVS</td>
+<td>1052M</td>
+<td>20.98 / 0.481 / 0.503</td>
+<td>19.50 / 0.486 / 0.396</td>
+<td>18.54 / 0.436 / 0.415</td>
+<td>2.3s</td>
+<td>7</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>163M</td>
+<td>24.04 / 0.607 / 0.422</td>
+<td>24.72 / 0.717 / 0.268</td>
+<td>23.39 / 0.705 / 0.264</td>
+<td>5.0s</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>244M</td>
+<td>23.18 / 0.552 / 0.478</td>
+<td>24.27 / 0.665 / 0.323</td>
+<td>22.41 / 0.646 / 0.295</td>
+<td>1.8s</td>
+<td>67</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>271M</td>
+<td>23.62 / 0.568 / 0.463</td>
+<td>24.92 / 0.692 / 0.299</td>
+<td>23.52 / 0.687 / 0.262</td>
+<td>6.3s</td>
+<td>67</td>
+</tr>
+<tr>
+<td>Ours (duplicate)</td>
+<td>271M</td>
+<td>24.03 / 0.602 / 0.434</td>
+<td>25.45 / 0.733 / 0.267</td>
+<td>24.96 / 0.760 / 0.206</td>
+<td>6.3s</td>
+<td>67</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-2">对照与边界</h3>
+<p>全尺寸 Free 的单份 PSNR 比 DVSM 高 0.48，LPIPS 却从 0.205 增至
+0.225。Hike 用分组比单份多 1.60 dB。长边 512 时复制版在 MipNeRF360 仍比
+DVSM 低 0.01 dB。两档每秒 23 和 67 帧不能直接算作模型改良收益。</p>
+<!-- PTH:END TABLE-03 -->
+<!-- PTH:BEGIN TABLE-04 -->
+<h2 id="表-4-组件路径">表 4　组件路径</h2>
+<p><em>原文定位　PDF 第 9 页</em></p>
+<h3 id="表意与读法-3">表意与读法</h3>
+<p>DL3DV 消融。a 为 DVSM，b 换成 TTT，c 在 b 上配对，d 在 b
+上用注意力目标，e 在 c 上改三步均方误差，f 在 e 上加注意力。画质只看 32
+张，时间为秒。原表深色代表较优。</p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>路径</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+<th>准备16/32/64</th>
+<th>FPS16/32/64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>24.68</td>
+<td>0.776</td>
+<td>0.220</td>
+<td>1.300 / 4.907 / 18.396</td>
+<td>12.1 / 6.8 / 3.7</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>23.12</td>
+<td>0.704</td>
+<td>0.286</td>
+<td>0.439 / 0.862 / 1.706</td>
+<td>49.5 / 49.1 / 49.1</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>23.78</td>
+<td>0.728</td>
+<td>0.264</td>
+<td>0.626 / 1.237 / 2.458</td>
+<td>50.8 / 50.8 / 50.7</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>24.13</td>
+<td>0.742</td>
+<td>0.252</td>
+<td>1.267 / 5.178 / 17.745</td>
+<td>50.4 / 50.4 / 50.5</td>
+</tr>
+<tr>
+<td>(e)</td>
+<td>24.22</td>
+<td>0.747</td>
+<td>0.248</td>
+<td>0.994 / 1.939 / 3.828</td>
+<td>51.0 / 50.6 / 50.6</td>
+</tr>
+<tr>
+<td>(f)</td>
+<td>24.84</td>
+<td>0.768</td>
+<td>0.230</td>
+<td>1.998 / 6.251 / 20.996</td>
+<td>50.9 / 50.4 / 50.5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-3">对照与边界</h3>
+<p>b→c 为 +0.66，b→d 为 +1.01，c→e 为 +0.44，e→f 为 +0.62 dB。d 与 c
+平行，不能串加。f 比 a 高 0.16，但 LPIPS 差 0.010。画质与效率采用不同
+patch 大小，不能当成一台模型的联合实测。</p>
+<!-- PTH:END TABLE-04 -->
+<!-- PTH:BEGIN TABLE-05 -->
+<h2 id="表-5-内循环步数">表 5　内循环步数</h2>
+<p><em>原文定位　PDF 第 9 页</em></p>
+<h3 id="表意与读法-4">表意与读法</h3>
+<p>比较未归一化点积与均方误差 MSE，同时改变更新步数。</p>
+<table>
+<thead>
+<tr>
+<th>框架</th>
+<th>步数</th>
+<th>目标</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTT</td>
+<td>1</td>
+<td>dot-prod</td>
+<td>23.12</td>
+<td>0.704</td>
+<td>0.286</td>
+</tr>
+<tr>
+<td>TTT</td>
+<td>3</td>
+<td>MSE</td>
+<td>23.39</td>
+<td>0.715</td>
+<td>0.277</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>1</td>
+<td>dot-prod</td>
+<td>23.78</td>
+<td>0.728</td>
+<td>0.264</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>2</td>
+<td>MSE</td>
+<td>24.16</td>
+<td>0.744</td>
+<td>0.251</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>3</td>
+<td>MSE</td>
+<td>24.22</td>
+<td>0.747</td>
+<td>0.248</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>5</td>
+<td>MSE</td>
+<td>24.29</td>
+<td>0.751</td>
+<td>0.246</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-4">对照与边界</h3>
+<p>TTT 从一步点积到三步 MSE 增加 0.27 dB，线性版增加 0.44。仅在固定 MSE
+的线性版内，2→3 步增加 0.06，3→5 步平均每步增加
+0.035。三步是成本折中，缺少一步 MSE 的等步比较。</p>
+<!-- PTH:END TABLE-05 -->
+<!-- PTH:BEGIN TABLE-06 -->
+<h2 id="表-6-反馈与残差">表 6　反馈与残差</h2>
+<p><em>原文定位　PDF 第 9 页</em></p>
+<h3 id="表意与读法-5">表意与读法</h3>
+<p>反馈将读出送回有图像流，残差把拟合对象改为相对相机流的增量。勾为启用。</p>
+<table>
+<thead>
+<tr>
+<th>反馈</th>
+<th>残差</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✗</td>
+<td>✗</td>
+<td>24.32</td>
+<td>0.748</td>
+<td>0.243</td>
+</tr>
+<tr>
+<td>✗</td>
+<td>✓</td>
+<td>24.75</td>
+<td>0.764</td>
+<td>0.233</td>
+</tr>
+<tr>
+<td>✓</td>
+<td>✗</td>
+<td>24.76</td>
+<td>0.764</td>
+<td>0.231</td>
+</tr>
+<tr>
+<td>✓</td>
+<td>✓</td>
+<td>24.84</td>
+<td>0.768</td>
+<td>0.230</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-5">对照与边界</h3>
+<p>相对双关，单开残差、反馈、同时开启各提升 0.43、0.44、0.52
+dB。交互对比为 0.52−0.43−0.44＝−0.35
+dB，显示收益重叠。没有重复种子统计，不能据此断言两个模块互相抑制。</p>
+<!-- PTH:END TABLE-06 -->
+<!-- PTH:BEGIN TABLE-07 -->
+<h2 id="表-7-训练条件">表 7　训练条件</h2>
+<p><em>原文定位　PDF 第 19 页</em></p>
+<h3 id="表意与读法-6">表意与读法</h3>
+<p>各方法训练数据、显卡与初始化。多数据集表示混合来源，未报表示原表没有列卡数。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>数据</th>
+<th>GPU</th>
+<th>初始化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>Objaverse / Re10K</td>
+<td>64 A100</td>
+<td>随机</td>
+</tr>
+<tr>
+<td>Efficient-LVSM</td>
+<td>Re10K</td>
+<td>64 A100</td>
+<td>随机</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>DL3DV / Re10K</td>
+<td>64 A100</td>
+<td>随机</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>Objaverse / DL3DV</td>
+<td>64 A100</td>
+<td>随机</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>DL3DV</td>
+<td>64 A100</td>
+<td>随机</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>Objaverse / DL3DV</td>
+<td>64 A100</td>
+<td>LaCT</td>
+</tr>
+<tr>
+<td>LagerNVS</td>
+<td>多数据集</td>
+<td>未报</td>
+<td>VGGT</td>
+</tr>
+<tr>
+<td>TTB</td>
+<td>DL3DV / Re10K</td>
+<td>64 A100</td>
+<td>DVSM</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-6">对照与边界</h3>
+<p>TTB 继承对应任务的 DVSM 检查点，tttLRM 继承 LaCT。LagerNVS 还有 VGGT
+和多数据集。即便多行同为 64 张
+A100，训练时长与预训练成本也未配平。这里是本论文对前人的整理。</p>
+<!-- PTH:END TABLE-07 -->
+<!-- PTH:BEGIN TABLE-08 -->
+<h2 id="表-8-复杂度">表 8　复杂度</h2>
+<p><em>原文定位　PDF 第 20 页</em></p>
+<h3 id="表意与读法-7">表意与读法</h3>
+<p>只记全局层的渐近阶，省略大 O。这里 L 代表每图词元数，Ls
+代表场景词元数，与式 3
+的层数符号区分。光栅化无法直接按同一神经读取口径排名。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>重建</th>
+<th>每查询词元</th>
+<th>场景表示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM 仅解码</td>
+<td>—</td>
+<td>VL</td>
+<td>上下文</td>
+</tr>
+<tr>
+<td>LVSM 编解码</td>
+<td>V²L²</td>
+<td>Ls</td>
+<td>场景词元</td>
+</tr>
+<tr>
+<td>Efficient-LVSM</td>
+<td>VL²</td>
+<td>VL</td>
+<td>KV</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>V²L²</td>
+<td>VL</td>
+<td>KV</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>VL</td>
+<td>1</td>
+<td>快权重</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>VL</td>
+<td>光栅化</td>
+<td>高斯</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>VL</td>
+<td>光栅化</td>
+<td>高斯</td>
+</tr>
+<tr>
+<td>LagerNVS</td>
+<td>V²L²</td>
+<td>VL</td>
+<td>场景词元</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>VL</td>
+<td>1</td>
+<td>快权重</td>
+</tr>
+<tr>
+<td>TTB</td>
+<td>V²L²</td>
+<td>1</td>
+<td>快权重</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-7">对照与边界</h3>
+<p>TTB
+的准备仍有全局两两交互，线性版删掉此项。两者读取都不遍历输入。LongLRM
+另有少量二次注意力；LaCT、tttLRM、LagerNVS 和本文还有每场景 VL²
+的图内计算，每目标词元仍可能付出 L 级图内开销。</p>
+<!-- PTH:END TABLE-08 -->
+<!-- PTH:BEGIN TABLE-09 -->
+<h2 id="表-9-模块组成">表 9　模块组成</h2>
+<p><em>原文定位　PDF 第 20 页</em></p>
+<h3 id="表意与读法-8">表意与读法</h3>
+<p>架构对照，深度以解码器为主，另列编码器深度与宽度。跨图模块说明每块交换视角信息的途径。</p>
+<table>
+
+<thead>
+<tr>
+<th>方法</th>
+<th>深度</th>
+<th>宽度</th>
+<th>跨图模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>24</td>
+<td>768</td>
+<td>跨图注意力</td>
+</tr>
+<tr>
+<td>Efficient-LVSM</td>
+<td>24</td>
+<td>1024</td>
+<td>缓存式交叉注意力</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>12</td>
+<td>768</td>
+<td>缓存跨图注意力</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>24</td>
+<td>768</td>
+<td>大块 TTT</td>
+</tr>
+<tr>
+<td>LongLRM</td>
+<td>24</td>
+<td>768</td>
+<td>Mamba2 与注意力</td>
+</tr>
+<tr>
+<td>tttLRM</td>
+<td>24</td>
+<td>768</td>
+<td>大块 TTT</td>
+</tr>
+<tr>
+<td>LagerNVS</td>
+<td>12+24 编码</td>
+<td>768+1024 编码</td>
+<td>VGGT 帧内与全局交替，交叉解码</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>12</td>
+<td>768</td>
+<td>线性目标</td>
+</tr>
+<tr>
+<td>TTB</td>
+<td>12</td>
+<td>768</td>
+<td>跨图注意力与烘焙</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-8">对照与边界</h3>
+<p>同为 768 通道，LaCT 的解码块数是 TTB 的两倍。TTB 和 DVSM 都是 12
+块，前者参数 271M，后者
+163M。固定场景状态不代表参数更少；吞吐之差也不能完全归给写入策略。</p>
+<!-- PTH:END TABLE-09 -->
+<!-- PTH:BEGIN TABLE-10 -->
+<h2 id="表-10-域外十六视图">表 10　域外十六视图</h2>
+<p><em>原文定位　PDF 第 21 页</em></p>
+<h3 id="表意与读法-9">表意与读法</h3>
+<p>16 张输入，表格列序同表 3，三元组依次为 PSNR、SSIM、LPIPS。本设置按
+16 张预算只需一组。</p>
+<p><strong>518,400 像素</strong></p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>模型</th>
+<th>参数</th>
+<th>MipNeRF360</th>
+<th>Free</th>
+<th>Hike</th>
+<th>准备</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>165M</td>
+<td>19.58 / 0.459 / 0.564</td>
+<td>19.95 / 0.528 / 0.441</td>
+<td>18.48 / 0.454 / 0.492</td>
+<td>3.8s</td>
+<td>20</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>379M</td>
+<td>20.10 / 0.494 / 0.498</td>
+<td>20.77 / 0.588 / 0.350</td>
+<td>18.35 / 0.512 / 0.403</td>
+<td>1.9s</td>
+<td>10</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>163M</td>
+<td>21.51 / 0.553 / 0.427</td>
+<td>22.04 / 0.664 / 0.285</td>
+<td>20.24 / 0.591 / 0.363</td>
+<td>4.4s</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>244M</td>
+<td>21.46 / 0.540 / 0.442</td>
+<td>22.21 / 0.638 / 0.321</td>
+<td>19.25 / 0.549 / 0.391</td>
+<td>1.9s</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>271M</td>
+<td>22.03 / 0.563 / 0.424</td>
+<td>22.93 / 0.673 / 0.285</td>
+<td>19.94 / 0.585 / 0.368</td>
+<td>5.4s</td>
+<td>23</td>
+</tr>
+</tbody>
+</table>
+<p><strong>长边 512</strong></p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>模型</th>
+<th>参数</th>
+<th>MipNeRF360</th>
+<th>Free</th>
+<th>Hike</th>
+<th>准备</th>
+<th>FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LagerNVS</td>
+<td>1052M</td>
+<td>20.41 / 0.469 / 0.523</td>
+<td>19.33 / 0.490 / 0.412</td>
+<td>17.98 / 0.426 / 0.457</td>
+<td>0.4s</td>
+<td>21</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>163M</td>
+<td>21.47 / 0.531 / 0.482</td>
+<td>21.71 / 0.637 / 0.336</td>
+<td>20.23 / 0.586 / 0.347</td>
+<td>0.4s</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>244M</td>
+<td>21.45 / 0.519 / 0.501</td>
+<td>21.65 / 0.605 / 0.374</td>
+<td>19.26 / 0.542 / 0.380</td>
+<td>0.5s</td>
+<td>67</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>271M</td>
+<td>21.75 / 0.531 / 0.486</td>
+<td>22.36 / 0.637 / 0.346</td>
+<td>19.92 / 0.572 / 0.361</td>
+<td>0.8s</td>
+<td>67</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-9">对照与边界</h3>
+<p>全尺寸 MipNeRF360 相对 DVSM 增加 0.52 dB，Free 增加 0.89，Hike 低
+0.30。Hike 的另两项也略弱。两档吞吐与表 3 一致，说明 TTB
+本身在这两种输入数下稳定，和 DVSM 的加速比仍会变。</p>
+<!-- PTH:END TABLE-10 -->
+<!-- PTH:BEGIN TABLE-11 -->
+<h2 id="表-11-规模上限">表 11　规模上限</h2>
+<p><em>原文定位　PDF 第 22 页</em></p>
+<h3 id="表意与读法-10">表意与读法</h3>
+<p>DL3DV 的 720p 消融模型。列为视图数，单份和复制版分别与 DVSM
+对照。原表按列标出前两名。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>模型</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+<th>128</th>
+<th>256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PSNR</td>
+<td>DVSM</td>
+<td>22.83</td>
+<td>24.68</td>
+<td>26.23</td>
+<td>27.20</td>
+<td>27.56</td>
+</tr>
+<tr>
+<td>PSNR</td>
+<td>TTB-single</td>
+<td>23.26</td>
+<td>24.84</td>
+<td>25.60</td>
+<td>25.82</td>
+<td>25.78</td>
+</tr>
+<tr>
+<td>PSNR</td>
+<td>TTB-duplicate</td>
+<td>23.26</td>
+<td>24.84</td>
+<td>26.13</td>
+<td>27.14</td>
+<td>27.74</td>
+</tr>
+<tr>
+<td>准备(s)</td>
+<td>DVSM</td>
+<td>0.136</td>
+<td>0.389</td>
+<td>1.258</td>
+<td>4.815</td>
+<td>18.106</td>
+</tr>
+<tr>
+<td>准备(s)</td>
+<td>TTB-single</td>
+<td>0.337</td>
+<td>0.740</td>
+<td>1.911</td>
+<td>6.065</td>
+<td>20.549</td>
+</tr>
+<tr>
+<td>准备(s)</td>
+<td>TTB-duplicate</td>
+<td>0.333</td>
+<td>1.048</td>
+<td>3.578</td>
+<td>13.557</td>
+<td>52.064</td>
+</tr>
+<tr>
+<td>FPS</td>
+<td>DVSM</td>
+<td>63.6</td>
+<td>61.9</td>
+<td>40.1</td>
+<td>23.2</td>
+<td>12.6</td>
+</tr>
+<tr>
+<td>FPS</td>
+<td>TTB-single</td>
+<td>73.2</td>
+<td>72.6</td>
+<td>72.3</td>
+<td>72.2</td>
+<td>72.2</td>
+</tr>
+<tr>
+<td>FPS</td>
+<td>TTB-duplicate</td>
+<td>72.0</td>
+<td>67.9</td>
+<td>68.0</td>
+<td>67.0</td>
+<td>68.5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-10">对照与边界</h3>
+<p>单份从 128 到 256 张回落 0.04 dB；复制版最后比单份高 1.96
+dB，准备却由 20.549 增至 52.064 秒。复制版 FPS 在 67.0–72.0 之间。该表的
+68.0 FPS 与表 1 的 23 来自不同设置。</p>
+<!-- PTH:END TABLE-11 -->
+<!-- PTH:BEGIN TABLE-12 -->
+<h2 id="表-12-容量分配">表 12　容量分配</h2>
+<p><em>原文定位　PDF 第 22 页</em></p>
+<h3 id="表意与读法-11">表意与读法</h3>
+<p>左半表为 720p 的 PSNR，行是视图数，列是副本数。右半表单独测 340p、64
+张输入下的隐藏宽度。</p>
+<table>
+<thead>
+<tr>
+<th>V/K</th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>23.26</td>
+<td>22.86</td>
+<td>22.07</td>
+<td>20.73</td>
+<td>19.02</td>
+</tr>
+<tr>
+<td>32</td>
+<td>24.84</td>
+<td>24.84</td>
+<td>24.44</td>
+<td>23.53</td>
+<td>22.00</td>
+</tr>
+<tr>
+<td>64</td>
+<td>25.60</td>
+<td>26.11</td>
+<td>26.13</td>
+<td>25.76</td>
+<td>24.93</td>
+</tr>
+<tr>
+<td>128</td>
+<td>25.82</td>
+<td>26.60</td>
+<td>27.07</td>
+<td>27.14</td>
+<td>26.85</td>
+</tr>
+<tr>
+<td>256</td>
+<td>25.78</td>
+<td>26.64</td>
+<td>27.26</td>
+<td>27.66</td>
+<td>27.74</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>宽度</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DVSM</td>
+<td>–</td>
+<td>25.60</td>
+<td>0.801</td>
+<td>0.181</td>
+</tr>
+<tr>
+<td>TTB (2×)</td>
+<td>1536</td>
+<td>25.18</td>
+<td>0.773</td>
+<td>0.203</td>
+</tr>
+<tr>
+<td>TTB (4×, ours)</td>
+<td>3072</td>
+<td>25.36</td>
+<td>0.780</td>
+<td>0.197</td>
+</tr>
+<tr>
+<td>TTB (8×)</td>
+<td>6144</td>
+<td>25.52</td>
+<td>0.786</td>
+<td>0.192</td>
+</tr>
+<tr>
+<td>TTB (16×)</td>
+<td>12288</td>
+<td>25.61</td>
+<td>0.792</td>
+<td>0.188</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-11">对照与边界</h3>
+<p>V=32 的一份和两份按显示精度并列，64 张时两份与四份只差 0.02。16
+张硬拆 16 组跌至 19.02。右表宽度 12288 的 PSNR 高 DVSM 0.01，但 SSIM 和
+LPIPS 未追平。两张子表不能横向拼成统一曲线。</p>
+<!-- PTH:END TABLE-12 -->
+<!-- PTH:BEGIN TABLE-13 -->
+<h2 id="表-13-初始化">表 13　初始化</h2>
+<p><em>原文定位　PDF 第 22 页</em></p>
+<h3 id="表意与读法-12">表意与读法</h3>
+<p>720p 消融模型的预训练对照，三元组依次是 PSNR、SSIM、LPIPS。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>无预训练</th>
+<th>有预训练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTT</td>
+<td>22.84 / 0.688 / 0.307</td>
+<td>23.12 / 0.704 / 0.286</td>
+</tr>
+<tr>
+<td>TTB–</td>
+<td>23.51 / 0.720 / 0.274</td>
+<td>24.22 / 0.747 / 0.248</td>
+</tr>
+<tr>
+<td>TTB</td>
+<td>23.82 / 0.731 / 0.264</td>
+<td>24.84 / 0.768 / 0.230</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-12">对照与边界</h3>
+<p>TTT、线性版、完整模型分别提升 0.28、0.71、1.02
+dB。随机起点的完整模型也比预训练 TTT 高
+0.70。结构和初始化都重要，表中没有单独隔离小尺度输出初始化的影响。</p>
+<!-- PTH:END TABLE-13 -->
+<!-- PTH:BEGIN TABLE-14 -->
+<h2 id="表-14-显存与训练">表 14　显存与训练</h2>
+<p><em>原文定位　PDF 第 23 页</em></p>
+<h3 id="表意与读法-13">表意与读法</h3>
+<p>544×960，32
+张上下文。重建按场景，渲染不批处理，推理峰值覆盖重建与渲染，训练时间是固定
+32 张条件下一步前后向总和。</p>
+<table style="width:99%;">
+
+<thead>
+<tr>
+<th>方法</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+<th>参数</th>
+<th>准备</th>
+<th>FPS</th>
+<th>推理峰值</th>
+<th>训练/步</th>
+<th>训练峰值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>22.24</td>
+<td>0.691</td>
+<td>0.352</td>
+<td>165M</td>
+<td>15s</td>
+<td>20</td>
+<td>9G</td>
+<td>73s</td>
+<td>42G</td>
+</tr>
+<tr>
+<td>LaCT</td>
+<td>26.90</td>
+<td>0.837</td>
+<td>0.185</td>
+<td>379M</td>
+<td>3.7s</td>
+<td>10</td>
+<td>23G</td>
+<td>36s</td>
+<td>72G</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>29.13</td>
+<td>0.893</td>
+<td>0.129</td>
+<td>163M</td>
+<td>15s</td>
+<td>2</td>
+<td>20G</td>
+<td>133s</td>
+<td>65G</td>
+</tr>
+<tr>
+<td>TTB– (ours)</td>
+<td>28.12</td>
+<td>0.867</td>
+<td>0.158</td>
+<td>244M</td>
+<td>3.7s</td>
+<td>23</td>
+<td>18G</td>
+<td>26s</td>
+<td>68G</td>
+</tr>
+<tr>
+<td>TTB (ours)</td>
+<td>28.92</td>
+<td>0.882</td>
+<td>0.145</td>
+<td>271M</td>
+<td>18s</td>
+<td>23</td>
+<td>18G</td>
+<td>90s</td>
+<td>76G</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-13">对照与边界</h3>
+<p>完整模型比 DVSM 推理峰值少 2G，训练峰值多 11G，每步快 43
+秒。线性版和完整模型推理峰值均为 18G，准备却相差 14.3
+秒。训练实际动态采样，固定步时不能直接换算总训练费用。</p>
+<!-- PTH:END TABLE-14 -->
+<!-- PTH:BEGIN TABLE-15 -->
+<h2 id="表-15-端到端时间">表 15　端到端时间</h2>
+<p><em>原文定位　PDF 第 23 页</em></p>
+<h3 id="表意与读法-14">表意与读法</h3>
+<p>DL3DV 960p。列出准备秒数、帧率与合成指定帧数的总秒数。时间用表 1
+的准备加帧数除以帧率推算，保留原表舍入。</p>
+<table>
+<thead>
+<tr>
+<th>V</th>
+<th>方法</th>
+<th>准备</th>
+<th>FPS</th>
+<th>1帧</th>
+<th>2帧</th>
+<th>5帧</th>
+<th>10帧</th>
+<th>30帧</th>
+<th>100帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>DVSM</td>
+<td>4.4</td>
+<td>4</td>
+<td>4.7</td>
+<td>4.9</td>
+<td>5.7</td>
+<td>6.9</td>
+<td>11.9</td>
+<td>29.4</td>
+</tr>
+<tr>
+<td>16</td>
+<td>TTB–</td>
+<td>1.9</td>
+<td>23</td>
+<td>1.9</td>
+<td>2.0</td>
+<td>2.1</td>
+<td>2.3</td>
+<td>3.2</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>16</td>
+<td>TTB</td>
+<td>5.4</td>
+<td>23</td>
+<td>5.4</td>
+<td>5.5</td>
+<td>5.6</td>
+<td>5.8</td>
+<td>6.7</td>
+<td>9.7</td>
+</tr>
+<tr>
+<td>32</td>
+<td>DVSM</td>
+<td>15.0</td>
+<td>2</td>
+<td>15.5</td>
+<td>16.0</td>
+<td>17.5</td>
+<td>20.0</td>
+<td>30.0</td>
+<td>65.0</td>
+</tr>
+<tr>
+<td>32</td>
+<td>TTB–</td>
+<td>3.7</td>
+<td>23</td>
+<td>3.7</td>
+<td>3.8</td>
+<td>3.9</td>
+<td>4.1</td>
+<td>5.0</td>
+<td>8.0</td>
+</tr>
+<tr>
+<td>32</td>
+<td>TTB</td>
+<td>18.0</td>
+<td>23</td>
+<td>18.0</td>
+<td>18.1</td>
+<td>18.2</td>
+<td>18.4</td>
+<td>19.3</td>
+<td>22.3</td>
+</tr>
+<tr>
+<td>64</td>
+<td>DVSM</td>
+<td>60.0</td>
+<td>1</td>
+<td>61.0</td>
+<td>62.0</td>
+<td>65.0</td>
+<td>70.0</td>
+<td>90.0</td>
+<td>160.0</td>
+</tr>
+<tr>
+<td>64</td>
+<td>TTB–</td>
+<td>7.5</td>
+<td>23</td>
+<td>7.5</td>
+<td>7.6</td>
+<td>7.7</td>
+<td>7.9</td>
+<td>8.8</td>
+<td>11.8</td>
+</tr>
+<tr>
+<td>64</td>
+<td>TTB</td>
+<td>65.0</td>
+<td>23</td>
+<td>65.0</td>
+<td>65.1</td>
+<td>65.2</td>
+<td>65.4</td>
+<td>66.3</td>
+<td>69.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-14">对照与边界</h3>
+<p>64 张输入、100 帧时，160.0/69.3 约为 2.31。只要 5 帧时，65.0
+秒仍略短于 65.2 秒。线性版 11.8 秒完成百帧，但质量也应回看表
+1。未计加载、传输、排队等等待。</p>
+<!-- PTH:END TABLE-15 -->
+<!-- PTH:BEGIN TABLE-16 -->
+<h2 id="表-16-双图全结果">表 16　双图全结果</h2>
+<p><em>原文定位　PDF 第 25 页</em></p>
+<h3 id="表意与读法-15">表意与读法</h3>
+<p>Re10K 双图。按输出大小分成两段，保留原表各方法及三个质量指标。</p>
+<p><strong>256×256</strong></p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pixelNeRF</td>
+<td>20.43</td>
+<td>0.589</td>
+<td>0.550</td>
+</tr>
+<tr>
+<td>AttnRend</td>
+<td>24.78</td>
+<td>0.820</td>
+<td>0.213</td>
+</tr>
+<tr>
+<td>ViewCrafter</td>
+<td>21.63</td>
+<td>0.642</td>
+<td>0.175</td>
+</tr>
+<tr>
+<td>GPNR</td>
+<td>24.11</td>
+<td>0.793</td>
+<td>0.255</td>
+</tr>
+<tr>
+<td>PixelSplat</td>
+<td>26.09</td>
+<td>0.863</td>
+<td>0.136</td>
+</tr>
+<tr>
+<td>MVSplat</td>
+<td>26.39</td>
+<td>0.869</td>
+<td>0.128</td>
+</tr>
+<tr>
+<td>GS-LRM</td>
+<td>28.10</td>
+<td>0.892</td>
+<td>0.114</td>
+</tr>
+<tr>
+<td>DepthSplat</td>
+<td>27.46</td>
+<td>0.889</td>
+<td>0.115</td>
+</tr>
+<tr>
+<td>SEVA</td>
+<td>25.66</td>
+<td>0.841</td>
+<td>0.139</td>
+</tr>
+<tr>
+<td>LVSM</td>
+<td>28.58</td>
+<td>0.893</td>
+<td>0.114</td>
+</tr>
+<tr>
+<td>Dec.-only</td>
+<td>29.67</td>
+<td>0.906</td>
+<td>0.098</td>
+</tr>
+<tr>
+<td>Btimer</td>
+<td>26.49</td>
+<td>0.886</td>
+<td>0.096</td>
+</tr>
+<tr>
+<td>Eff. LVSM</td>
+<td>28.93</td>
+<td>0.895</td>
+<td>0.102</td>
+</tr>
+<tr>
+<td>TokenGS</td>
+<td>28.41</td>
+<td>0.903</td>
+<td>0.135</td>
+</tr>
+<tr>
+<td>SVSM</td>
+<td>30.01</td>
+<td>0.910</td>
+<td>0.096</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>31.23</td>
+<td>0.925</td>
+<td>0.085</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>31.04</td>
+<td>0.921</td>
+<td>0.086</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>31.35</td>
+<td>0.926</td>
+<td>0.083</td>
+</tr>
+</tbody>
+</table>
+<p><strong>512×512</strong></p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PSNR↑</th>
+<th>SSIM↑</th>
+<th>LPIPS↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LVSM</td>
+<td>28.55</td>
+<td>0.894</td>
+<td>0.173</td>
+</tr>
+<tr>
+<td>Dec.-only</td>
+<td>29.53</td>
+<td>0.904</td>
+<td>0.141</td>
+</tr>
+<tr>
+<td>Eff. LVSM</td>
+<td>29.86</td>
+<td>0.905</td>
+<td>0.147</td>
+</tr>
+<tr>
+<td>DVSM</td>
+<td>31.17</td>
+<td>0.924</td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>Ours–</td>
+<td>31.00</td>
+<td>0.921</td>
+<td>0.130</td>
+</tr>
+<tr>
+<td>Ours</td>
+<td>31.28</td>
+<td>0.926</td>
+<td>0.127</td>
+</tr>
+</tbody>
+</table>
+<h3 id="对照与边界-15">对照与边界</h3>
+<p>256 档完整模型比 DVSM 多 0.12 dB，LPIPS 下降 0.002。512 档对应 0.11
+dB 与 0.002。较高分辨率下两者的绝对 PSNR
+都略降，没有依据把差值解释成某个模块独立造成的损失。</p>
+<!-- PTH:END TABLE-16 -->
+<!-- PTH:BEGIN FIG-TABLE-RELATIONS -->
+<h2 id="从图例到证据链">从图例到证据链</h2>
+<p><em>原文定位　PDF 第 2、4、6–9、22 页</em></p>
+<h3 id="机制链">机制链</h3>
+<p>图 2 改变输入与目标，图 3 给出具体信息流，图 4
+检查单次输出对多幅输入是否敏感。沿表 4 的 b→c→e→f 追踪，可以把表 1
+中笼统的质量收益分解到配对、优化和目标三个变化。表 5、6
+再细分后两者。</p>
+<h3 id="反例">反例</h3>
+<p>一个容易忽视的反例是图 7
+的水平线。它既支持表示大小固定，也意味着增加观测并不会给表示增加空间。表
+11 的 128→256 张单份画质回落正好说明约束，表 12
+才能用额外容量检验这种解释。</p>
+<!-- PTH:END FIG-TABLE-RELATIONS -->
+<!-- PTH:BEGIN PROBLEM -->
+<h2 id="任务和代价模型">任务和代价模型</h2>
+<p><em>原文定位　PDF 第 4–5 页</em></p>
+<h3 id="已知条件">已知条件</h3>
+<p>给定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+张图、相机到世界或世界到相机的已知位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>∈</mo><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_i\in SE(3)</annotation></semantics></math>
+与内参
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>。实际使用必须统一坐标方向。目标是给新位姿与内参合成一张图。相机参数限定像素看向哪里，只有输入图像提供颜色。本文不负责相机标定。</p>
+<h3 id="查询成本">查询成本</h3>
+<p>设场景准备耗时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>，每个新视角耗时
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，请求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+帧平均每帧就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>/</mi><mi>N</mi><mo>+</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">R/N+q</annotation></semantics></math>。缩短
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+最适合漫游或离线生成长轨迹。若每次换场景，只看第二项会选错系统。这里假定逐帧串行且准备可复用。</p>
+<!-- PTH:END PROBLEM -->
+<!-- PTH:BEGIN MOTIVATION -->
+<h2 id="保留昂贵计算的理由">保留昂贵计算的理由</h2>
+<p><em>原文定位　PDF 第 2–3、5–6 页</em></p>
+<h3 id="信息来源">信息来源</h3>
+<p>一个观察窗框的图块可能只拍到一条斜边。用该块自身的线性投影作值，写入时缺少一次显式的全局比对。先让它与其他图中的特征交互，可以让拟合目标带上其他视角的证据。图
+4 的中段贡献支持这种动机，不能保证每一条匹配都正确。</p>
+<h3 id="模态差异">模态差异</h3>
+<p>想象让模型用已见图块颜色辅助查找颜色，测试时再拿掉这一线索。写入误差小也可能只说明学会了利用线索。作者保留带颜色分支产生目标，另设同相机、无颜色分支充当预测输入，主动限制这种捷径。新位姿是否在训练射线覆盖之内仍是另一个问题。</p>
+<!-- PTH:END MOTIVATION -->
+<!-- PTH:BEGIN RELATED -->
+<h2 id="前人把场景存在哪里">前人把场景存在哪里</h2>
+<p><em>原文定位　PDF 第 3–4、18–20 页</em></p>
+<h3 id="显式几何">显式几何</h3>
+<p>按作者的分类，逐场景拟合可选择坐标网络、体素或高斯等表示，成本随场景重复支付。前馈几何方法把重建交给共享网络，预测多平面、辐射场或高斯，再交给相应渲染器。表示的几何约束能提供归纳偏置，也可能限制某些材质。表
+8 的高斯光栅器与神经层开销不可直接等同。</p>
+<h3 id="隐式表示">隐式表示</h3>
+<p>编码器—解码器 LVSM
+将场景压到潜在词元，解码器检索它们；仅解码器可共享预填与查询的网络，DVSM
+将逐层键值存下，省掉重复编码。LaCT
+将场景写进快权重，保留网络求值成本却降低对原始条目的依赖。TTB
+保留重建时的注意力，改变的是它向渲染传递信息的方式。以上仅据本文相关工作及表
+7–9。</p>
+<!-- PTH:END RELATED -->
+<!-- PTH:BEGIN METHOD-01 -->
+<h2 id="分块解码与预填">分块解码与预填</h2>
+<p><em>原文定位　PDF 第 5、15–17 页</em></p>
+<h3 id="射线特征">射线特征</h3>
+<p>像素经内参反投影，再用位姿把方向转到同一世界坐标系。对相机中心
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>、单位方向
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>，Plücker
+坐标为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>×</mo><mi>d</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(o\times d,d)</annotation></semantics></math>。背景推导：原点沿射线移到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>+</mo><mi>a</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">o+ad</annotation></semantics></math>，叉积多出的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>×</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(d\times d)</annotation></semantics></math>
+为零。六维向量能区分方向相同而横向位置不同的直线，但不携带可见表面深度。论文还对上下文位姿归一化。</p>
+<h3 id="读写顺序">读写顺序</h3>
+<p>每块先在单图内做 12
+头注意力，再过扩展四倍的前馈网络，接着做跨图处理，最后再过前馈网络。采用预归一化、查询键归一化、残差和无偏置线性层。DVSM
+在第三步存键值，TTB
+在这里写逐层参数。因此一个新视角在第七层应取同场景第七层的状态，不能把末层一份权重拿去通用。</p>
+<!-- PTH:END METHOD-01 -->
+<!-- PTH:BEGIN METHOD-02 -->
+<h2 id="按算法-1-跟踪一次训练">按算法 1 跟踪一次训练</h2>
+<p><em>原文定位　PDF 第 4、16–17 页</em></p>
+<h3 id="内循环">内循环</h3>
+<p>算法 1 第 1–19
+行定义初始化与样本。先采一组上下文与有真值的目标相机。每层令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+为含 RGB
+流，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+为上下文相机流，两者分别做图内注意力与第一个前馈子层，均有残差。第 28–31
+行计算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O=\mathrm{CrossAttn}(G)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mi>W</mi><mi>v</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Y=W_v(O-R)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><msub><mi>W</mi><mi>k</mi></msub><mi>R</mi></mrow><annotation encoding="application/x-tex">X=W_kR</annotation></semantics></math>。子程序第
+4–12 行从本层共享初值出发，反复计算预测、误差、梯度和 Muon
+更新。一次写入的输入和目标在这些步中固定。</p>
+<h3 id="三路更新">三路更新</h3>
+<p>第 32–37 行用更新后参数求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>T</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z=f_{\theta_T}(X)</annotation></semantics></math>，伪代码给出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>←</mo><mi>G</mi><mo>+</mo><mi>O</mi><mo>+</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">G\leftarrow G+O+Z</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>←</mo><mi>R</mi><mo>+</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">R\leftarrow R+Z</annotation></semantics></math>。注意红色流还收到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>，反馈项来自同一个
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>。分别过第二个带残差的前馈层再进入下一层。第
+39–45
+行，新相机流依次执行图内子层、前馈、加上已烘焙网络对自己特征的读出、第二个前馈，最终输出颜色。第
+46–47 行只在训练时用目标真值更新共享参数。新场景写入不用目标图像。</p>
+<!-- PTH:END METHOD-02 -->
+<!-- PTH:BEGIN METHOD-03 -->
+<h2 id="参数初始化和训练显存">参数、初始化和训练显存</h2>
+<p><em>原文定位　PDF 第 8、15–17 页</em></p>
+<h3 id="快速权重">快速权重</h3>
+<p>外层学习每层三个初始矩阵，所有场景起点相同。以行向量、单头为例，SwiGLU
+门控主干可写作
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><msub><mi>W</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><mi>X</mi><msub><mi>W</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">]</mo><msub><mi>W</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">[\mathrm{SiLU}(XW_0)\odot XW_2]W_1</annotation></semantics></math>。两条分支从
+768 扩到 3072，逐通道相乘后回到 768。写入键与查询共享线性投影，经 SiLU
+和单位长度归一化。每个词元另预测每头每矩阵一个步长，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><msup><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mn>0.01</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{softplus}(a+\mathrm{softplus}^{-1}(0.01))</annotation></semantics></math>
+在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math>
+时等于 0.01，且保持正值。</p>
+<h3 id="反向传播">反向传播</h3>
+<p>训练继承 DVSM 的嵌入、图内注意力、两个前馈与颜色头，TTB
+内的归一化、投影、步长头和快权重重新初始化，输出投影用小标准差减小初始扰动。每次
+Muon 用五次 BF16 Newton–Schulz
+五次多项式迭代近似正交化，必要时转置以构造较小 Gram
+矩阵。外层穿过全部内步。为节省激活，内层重算 SwiGLU 与
+Muon，外层选择性重算图内注意力和前馈，不整段重算
+TTB。附录没有给出足以唯一复原全部数值实现的细节。</p>
+<!-- PTH:END METHOD-03 -->
+<!-- PTH:BEGIN METHOD-04 -->
+<h2 id="局部副本推理">局部副本推理</h2>
+<p><em>原文定位　PDF 第 7、18、22 页</em></p>
+<h3 id="聚类">聚类</h3>
+<p>局部复制使用世界坐标下相机中心与单位光轴拼成六维向量。按采集顺序等间隔取初始中心，欧氏距离下做
+20 轮 Lloyd 迭代。空组当轮保持原中心。预算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">B=16</annotation></semantics></math>
+给出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mi>V</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">K=V/B</annotation></semantics></math>，64
+张对应四份；每组数量可不等，也没有硬上限。论文没有说明任意非整除输入的取整规则。</p>
+<h3 id="路由代价">路由代价</h3>
+<p>每组从相同初值独立顺序重建，教师注意力也限在组内，保存各层快权重及中心。整张目标图按最近中心选一份，无混合。寻找最近中心朴素实现每帧
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(K)</annotation></semantics></math>，选好后的每词元读出成本不变。复制不会新增需训练的参数，却会增加场景存储。近邻边界可能出现跳变，这是推断，原文没有测量。</p>
+<!-- PTH:END METHOD-04 -->
+<!-- PTH:BEGIN MATH-01 -->
+<h2 id="式-15-的维度与监督">式 1–5 的维度与监督</h2>
+<p><em>原文定位　PDF 第 4–5、15 页</em></p>
+<h3 id="张量形状">张量形状</h3>
+<p>式 (1) 将任务写成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S=\mathrm{Recon}(I,P,K)</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar I=\mathrm{Rend}(P&#39;,K&#39;,S)</annotation></semantics></math>。式
+(2) 为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J=\mathrm{MSE}(\bar I,I&#39;)+\lambda\,\mathrm{Percep}(\bar I,I&#39;)</annotation></semantics></math>，默认
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\lambda=0.2</annotation></semantics></math>。前项按像素约束数值，后项补充感知差异。式
+(3) 的复合从右向左执行，即图内、FFN、跨图、FFN，省略了残差细节。</p>
+<p>式 (4) 先投影射线块与图像块到相同维度。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msub><mi>E</mi><mrow><mi>r</mi><mi>a</mi><mi>y</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A=PE_{ray}(P,K)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>P</mi><msub><mi>E</mi><mrow><mi>r</mi><mi>g</mi><mi>b</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">B=PE_{rgb}(I)</annotation></semantics></math>，则上下文为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{LN}(A+B)</annotation></semantics></math>，新视角为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{LN}(A&#39;)</annotation></semantics></math>。若尺寸可被
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+整除，每图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>H</mi><mi>W</mi><mi>/</mi><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">n=HW/p^2</annotation></semantics></math>
+个词元，展平空间轴后两者分别为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>×</mo><mi>n</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">V\times n\times D</annotation></semantics></math>
+与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>×</mo><mi>n</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">U\times n\times D</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+为查询图数。</p>
+<h3 id="像素重排">像素重排</h3>
+<p>式 (5) 对末层新视角词元先归一化，再线性映射到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">3p^2</annotation></semantics></math>，Sigmoid
+把每个通道压到单位区间，最后像素重排。因为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mi>H</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">n(3p^2)=3HW</annotation></semantics></math>，全部子像素能排回
+RGB 图。以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>544</mn><mo>×</mo><mn>960</mn></mrow><annotation encoding="application/x-tex">544\times960</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">p=8</annotation></semantics></math>
+为例，每图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>68</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>8160</mn></mrow><annotation encoding="application/x-tex">68\times120=8160</annotation></semantics></math>
+个词元，各输出 192 个值。附录也写过 540
+高，不能直接把该高度当作可整除的实现，具体补边未定。</p>
+<!-- PTH:END MATH-01 -->
+<!-- PTH:BEGIN MATH-02 -->
+<h2 id="式-67-的映射与退化">式 6–7 的映射与退化</h2>
+<p><em>原文定位　PDF 第 5–6 页</em></p>
+<h3 id="梯度形式">梯度形式</h3>
+<p>式 (6a,b) 共用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>+</mo></msup><mo>=</mo><mi>θ</mi><mo>−</mo><mi>η</mi><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mi>k</mi></msub><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta^+=\theta-\eta\nabla_\theta \mathcal L(f_\theta(W_kX),Y)</annotation></semantics></math>。TTT
+取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mi>W</mi><mi>v</mi></msub><mi>X</mi></mrow><annotation encoding="application/x-tex">Y=W_vX</annotation></semantics></math>，TTB
+允许
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Y=g(X^*)</annotation></semantics></math>。当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>*</mo></msup><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">X^*=X</annotation></semantics></math>
+且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+取相同线性投影时，两个目标及梯度相同，需同时固定损失和优化器。</p>
+<p>背景推导：令简化预测为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>k</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Ak_i</annotation></semantics></math>，损失取半平方和，梯度为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><msub><mi>k</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mi>k</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\sum_i(Ak_i-y_i)k_i^\top</annotation></semantics></math>。从零起做一步，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mo>+</mo></msup><mi>q</mi><mo>=</mo><mi>η</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>k</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A^+q=\eta\sum_i y_i(k_i^\top q)</annotation></semantics></math>。这解释了绑定键值如何实现按相似度读出；改用已跨图聚合的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>，一次命中就能带来其他视角的信息。</p>
+<h3 id="配对的作用">配对的作用</h3>
+<p>式 (7) 令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G_0=\mathrm{LN}(A+B)</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_0=\mathrm{LN}(A)</annotation></semantics></math>，与新视角
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{LN}(A&#39;)</annotation></semantics></math>
+的输入类型相同。注意先相加再归一化，不能从归一化后的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mn>0</mn></msub><annotation encoding="application/x-tex">G_0</annotation></semantics></math>
+直接减去图像嵌入。深层的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+已经读过本场景参数，因此相机输入并不代表深层完全没有外观信息。线性一步推导不等于实际门控网络、正交化与多步求解。</p>
+<!-- PTH:END MATH-02 -->
+<!-- PTH:BEGIN MATH-03 -->
+<h2 id="式-8-与双层优化">式 8 与双层优化</h2>
+<p><em>原文定位　PDF 第 6、15–17 页</em></p>
+<h3 id="残差回归">残差回归</h3>
+<p>式 (8) 在第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+步令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>t</mi></msub><mo>=</mo><msub><mi>f</mi><msub><mi>θ</mi><mi>t</mi></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mi>k</mi></msub><mi>R</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>W</mi><mi>v</mi></msub><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e_t=f_{\theta_t}(W_kR)-W_v(\mathrm{CrossAttn}(G)-R)</annotation></semantics></math>。写作平方和时有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><msub><mi>θ</mi><mi>t</mi></msub></msub><mo stretchy="false" form="postfix">‖</mo><msub><mi>e</mi><mi>t</mi></msub><msubsup><mo stretchy="false" form="postfix">‖</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><msubsup><mi>J</mi><mi>f</mi><mi>⊤</mi></msubsup><msub><mi>e</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\nabla_{\theta_t}\Vert e_t\Vert_2^2=2J_f^\top e_t</annotation></semantics></math>，这里
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>f</mi></msub><annotation encoding="application/x-tex">J_f</annotation></semantics></math>
+是向量化预测对参数的雅可比。若按元素取均值还需除以元素数。Muon
+将梯度变换为更新方向，再由快权重减去相应更新。残差的直觉是把已由相机流表达的部分留给跳连；只有当两路相近时差的范数才可能更小，不能假定必然缩小。</p>
+<h3 id="元梯度">元梯度</h3>
+<p>把一步更新整体记为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>t</mi></msub><mo>,</mo><mi>ϕ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_t(\theta_t,\phi)</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
+收集初值、投影及其他共享参数。由链式法则，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>∂</mi><mi>θ</mi></msub><msub><mi>F</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>D</mi><mi>t</mi></msub><mo>+</mo><msub><mi>∂</mi><mi>ϕ</mi></msub><msub><mi>F</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">D_{t+1}=(\partial_\theta F_t)D_t+\partial_\phi F_t</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>t</mi></msub><mo>=</mo><mi>d</mi><msub><mi>θ</mi><mi>t</mi></msub><mi>/</mi><mi>d</mi><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">D_t=d\theta_t/d\phi</annotation></semantics></math>。最终
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>J</mi><mi>/</mi><mi>d</mi><mi>ϕ</mi><mo>=</mo><msub><mi>∂</mi><mi>ϕ</mi></msub><mi>J</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>∂</mi><msub><mi>θ</mi><mi>T</mi></msub></msub><mi>J</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>D</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">dJ/d\phi=\partial_\phi J+(\partial_{\theta_T}J)D_T</annotation></semantics></math>。当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
+包含初值时对应的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>0</mn></msub><annotation encoding="application/x-tex">D_0</annotation></semantics></math>
+子块为单位阵。更新用到了梯度，继续求导就要保留梯度对参数的依赖；切断此路会改变优化目标的导数。此式是对单层依赖的展开，整网还沿各层状态传递。</p>
+<!-- PTH:END MATH-03 -->
+<!-- PTH:BEGIN MATH-04 -->
+<h2 id="容量时间和空间">容量、时间和空间</h2>
+<p><em>原文定位　PDF 第 19–20、23–24 页</em></p>
+<h3 id="复杂度推导">复杂度推导</h3>
+<p>每层有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Vn</annotation></semantics></math>
+个上下文词元。全局自注意力形成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mi>n</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(Vn)^2</annotation></semantics></math>
+对，缓存读取每个查询需与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Vn</annotation></semantics></math>
+个键做比较。固定步数、固定宽度下，MLP
+的写入训练对词元总数线性，单个读取不含
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>。完整
+TTB 仍需先算二次目标。图内注意力另计，重建
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Vn^2)</annotation></semantics></math>，每个目标视图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>。若分成大小
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>k</mi></msub><annotation encoding="application/x-tex">v_k</annotation></semantics></math>
+的组，教师交互项正比于
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>k</mi></msub><mi>n</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_k(v_kn)^2</annotation></semantics></math>；仅均衡时约缩为原来的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math>，不能据此推定墙钟时间。</p>
+<p>单份矩阵数值总量为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>768</mn><mo>×</mo><mn>3072</mn><mo>=</mo><mn>84</mn><mo>,</mo><mn>934</mn><mo>,</mo><mn>656</mn></mrow><annotation encoding="application/x-tex">12\times3\times768\times3072=84,934,656</annotation></semantics></math>，FP32
+乘四字节再除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>20</mn></msup><annotation encoding="application/x-tex">2^{20}</annotation></semantics></math>
+得 324 MiB，对应论文标作 324 MB 的数值。</p>
+<h3 id="收支平衡">收支平衡</h3>
+<p>设 TTB 与 DVSM 准备时间、帧率分别为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>T</mi></msub><mo>,</mo><msub><mi>F</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">R_T,F_T</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>D</mi></msub><mo>,</mo><msub><mi>F</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">R_D,F_D</annotation></semantics></math>。从
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>T</mi></msub><mo>+</mo><mi>N</mi><mi>/</mi><msub><mi>F</mi><mi>T</mi></msub><mo>&lt;</mo><msub><mi>R</mi><mi>D</mi></msub><mo>+</mo><mi>N</mi><mi>/</mi><msub><mi>F</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">R_T+N/F_T&lt;R_D+N/F_D</annotation></semantics></math>
+移项，当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>T</mi></msub><mo>&gt;</mo><msub><mi>F</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">F_T&gt;F_D</annotation></semantics></math>
+时得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mi>T</mi></msub><mo>−</mo><msub><mi>R</mi><mi>D</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>F</mi><mi>D</mi></msub><mo>−</mo><mn>1</mn><mi>/</mi><msub><mi>F</mi><mi>T</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N&gt;(R_T-R_D)/(1/F_D-1/F_T)</annotation></semantics></math>。表
+1 三档依次为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>23</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.84</mn></mrow><annotation encoding="application/x-tex">1/(1/4-1/23)=4.84</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>23</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6.57</mn></mrow><annotation encoding="application/x-tex">3/(1/2-1/23)=6.57</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>23</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>5.23</mn></mrow><annotation encoding="application/x-tex">5/(1-1/23)=5.23</annotation></semantics></math>，严格更快的整数起点为
+5、7、6。若准备更慢且吞吐也不高，就不存在这种交点。表中帧率经过取整，现场交点会变。</p>
+<!-- PTH:END MATH-04 -->
+<!-- PTH:BEGIN EXP-01 -->
+<h2 id="密集视图训练与消融">密集视图训练与消融</h2>
+<p><em>原文定位　PDF 第 7–9、15、17、22 页</em></p>
+<h3 id="采样与日程">采样与日程</h3>
+<p>主模型用 DL3DV-10K，140 个留出测试场景。每场景等概率选 16 或 32
+张输入，目标数相同；相邻上下文间隔在 1–16
+取样，目标从上下文首尾外扩两帧的范围中排除输入帧。训练剔除少数尺寸不合的场景。动态批量按两路上下文的词元总量装填，不是固定场景数。</p>
+<p>64 张 A100，BF16 前向，AdamW 权重衰减 0.05，动量系数 0.9、0.95，2500
+步线性预热后余弦调度。340p 训练十万步，峰值学习率
+0.0004；480p、720p、960p 各一万步，高分辨率学习率 0.00001。算法 1
+最后一行简写 ADAM，具体以 A.1 为准。</p>
+<h3 id="对照设计">对照设计</h3>
+<p>表 4–6、13 的质量实验固定 32 输入，8 张 A100，patch 16，日程停在
+720p。效率另用 patch 8。表 4 的 50 FPS 与表 1 的 23 FPS
+不能当作同一设置下的重复实验。表 13 则显示预训练为完整模型增加 1.02
+dB，解释主实验时必须同时说明起点。</p>
+<!-- PTH:END EXP-01 -->
+<!-- PTH:BEGIN EXP-02 -->
+<h2 id="双图与跨域协议">双图与跨域协议</h2>
+<p><em>原文定位　PDF 第 8–9、17–18、21、25 页</em></p>
+<h3 id="双图适配">双图适配</h3>
+<p>Re10K 从带 DINO 注入、patch 8 的对应 DVSM 出发，每卡 32
+场景，每场景两张输入和三张目标。输入间隔 25–192
+帧，目标可落在二者之间或两侧 25 帧内。256 和 512
+两档分别十万和一万步，C.1 明列学习率 0.0004 和 0.0001。帧率分别从 64 到
+72、45 到 52，收益约 12.5% 与
+15.6%。采样允许小范围外侧帧，不能据此宣称可生成任意未见区域。</p>
+<h3 id="零样本">零样本</h3>
+<p>DL3DV 训练的模型直接评估 MipNeRF360 九景、Free 七景、Hike
+六个稳定场景，前两者每八帧、后者每十帧留一张测试，再从余下帧聚类取输入。保持纵横比，全尺寸匹配
+518400 像素，预测缩回原尺寸计分。与 LagerNVS 比较时另用 480p
+中间检查点、长边 512 的设置。场景选择限定了跨域结论。</p>
+<!-- PTH:END EXP-02 -->
+<!-- PTH:BEGIN EXP-03 -->
+<h2 id="容量与部署取舍">容量与部署取舍</h2>
+<p><em>原文定位　PDF 第 21–24 页</em></p>
+<h3 id="复制和加宽">复制和加宽</h3>
+<p>在表 11 的 256 张条件下，用 16 份比单份多花 31.515 秒准备，帧率还从
+72.2 降到 68.5，换取 1.96 dB。它解决质量饱和，不能按纯时间目标推荐。表
+12
+还给出训练更宽网络的选择，增宽会提高每次读取的矩阵乘成本，而复制只读一组。两项分别改变训练与推理，缺少同一预算下的直接对照。</p>
+<h3 id="显存口径">显存口径</h3>
+<p>图 7 比的是两阶段之间留下的表示，表 14
+比的是执行时最高占用。前者节省数十倍与后者从 20G 变成 18G
+可以同时成立。复制的实测准备代价应分表引用，表 1
+中复制与单份时间相同，表 11
+中并不相同。缺少逐算子计时，不能把差异简单归为聚类。</p>
+<!-- PTH:END EXP-03 -->
+<!-- PTH:BEGIN SYNTHESIS-01 -->
+<h2 id="结论强度与局限">结论强度与局限</h2>
+<p><em>原文定位　PDF 第 3、9–10、22–25 页</em></p>
+<h3 id="贡献证据矩阵">贡献证据矩阵</h3>
+<p><strong>注意力提供目标。</strong> 表 4 的 e→f 在其余配方固定时增 0.62
+dB，图 4 提供影响范围的旁证，尚无相机遮挡干预。</p>
+<p><strong>配对缩小模态差异。</strong> 图 2 的早期重叠与表 4
+的独立增益一致，但尚不能排除两路额外计算的作用。</p>
+<p><strong>固定状态换吞吐。</strong> 表 1 和图 7
+支持对输入数量不敏感的单份读取；表 11、12 给出容量代价。</p>
+<h3 id="外推边界">外推边界</h3>
+<p>作者在第 9
+页将工作限定为重建式插值。组间硬切、容量上限和全局注意力准备成本分别约束连续漫游、超大场景和单次查询。附录
+E
+提议语言、视频、世界模型和流式感知方向，没有相应实验。独立评价：需要保留未见相机、长轨迹和动态内容测试，才能讨论跨任务可迁移性。</p>
+<!-- PTH:END SYNTHESIS-01 -->
+<!-- PTH:BEGIN SYNTHESIS-02 -->
+<h2 id="附录与覆盖复核">附录与覆盖复核</h2>
+<p><em>原文定位　PDF 第 1–30 页</em></p>
+<h3 id="可追溯范围">可追溯范围</h3>
+<p>从主文引言、相关工作、式 1–8、图 1–6、表 1–6 到结论，延伸到 A
+的算法和训练、B 的基线条件、C 的扩展实验、D 的图 8–12、E 的潜在影响与 F
+的工具声明。补充图 7 连接 C.7 的状态实验；表 7–16 已分别展开。第 10–14
+页参考文献仅用于识别所引方法。作者披露使用语言模型润色和代码辅助，并声明人工审核测试及研究设计分工。</p>
+<h3 id="仍待澄清">仍待澄清</h3>
+<p>正文 960p、附录 540×960 和效率表 544×960 的写法按原位置保留。附录
+D.2、D.3
+的概括与部分图中可见列名不完全对应，视觉对照遵从图面。尚未证实的还有硬路由的时序稳定性、峰值差异的精确来源和各指标差距的统计显著性。未执行模型、查看外部视频或复现实验。</p>
+<!-- PTH:END SYNTHESIS-02 -->
+<hr />
+<h1 id="第二部分学习与研究笔记">第二部分：学习与研究笔记</h1>
+<h1 id="ttb-学习与研究笔记">TTB 学习与研究笔记</h1>
+<blockquote>
+<p>精读报告
+SHA-256：92735dd147d2158df46c2700bd96aca72c838d65f1995f289be19d8b4903e146
+原文事实、背景知识、推断、独立评价与未证实内容分开；后续讨论按单元追加。</p>
+</blockquote>
+<h2
+id="一次写入为什么会损害另一次读取">一次写入为什么会损害另一次读取</h2>
+<p>精读报告式 6
+的线性例子给了一个可计算的起点。下面是背景推导，并非论文实际优化器的等价实现。设两个单位键
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">k_1,k_2</annotation></semantics></math>，内积
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>，对应标量目标
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_1,y_2</annotation></semantics></math>。从零矩阵按半平方和做一步、步长为一，读出分别是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mi>ρ</mi><msub><mi>y</mi><mn>2</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mn>2</mn></msub><mo>=</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><mi>ρ</mi><msub><mi>y</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat y_1=y_1+\rho y_2,\qquad \hat y_2=y_2+\rho y_1.</annotation></semantics></math></p>
+<p>取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1=1,y_2=-1</annotation></semantics></math>。若两个方向几乎重合，读出都接近零。即使容量按参数量计算很大，也可能由于查询无法区分两条射线而写坏。如果目标恰好同号，第一步反而可能写过头。注意力聚合改变目标，配对改变键的分布，不能把两者合并成一个“压缩率”。</p>
+<h3 id="多更新几步能补救什么">多更新几步能补救什么</h3>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">K=[k_1,k_2]</annotation></semantics></math>，行向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+存目标，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>A</mi><mi>t</mi></msub><mi>K</mi><mo>−</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">E_t=A_tK-Y</annotation></semantics></math>。则梯度下降给出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><msub><mi>E</mi><mi>t</mi></msub><msup><mi>K</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">A_{t+1}=A_t-\eta E_tK^\top</annotation></semantics></math>。右乘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>、减去
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>E</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>η</mi><msup><mi>K</mi><mi>⊤</mi></msup><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">E_{t+1}=E_t(I-\eta K^\top K).</annotation></semantics></math></p>
+<p>Gram 矩阵对角为 1，非对角为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>，两个特征值为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">1+\rho</annotation></semantics></math>
+与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">1-\rho</annotation></semantics></math>。当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">|</mo><mi>ρ</mi><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0&lt;\eta&lt;2/(1+|\rho|)</annotation></semantics></math>
+且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>ρ</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\rho|&lt;1</annotation></semantics></math>
+时，两种方向的误差才都严格收缩。取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.9</mn><mo>,</mo><mi>η</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\rho=0.9,\eta=0.5</annotation></semantics></math>，同号分量每步只剩
+0.05，异号分量却剩 0.95，三步仍约有
+86%。若两键完全相同而目标不同，任何确定性函数都不能同时拟合两者。</p>
+<p>这解释了为什么分析表 5
+时应同时追踪输入可分性和优化步数。实际网络使用非线性、学习初值、正交化更新和逐词元步长，不能用上面的谱界替它证明收敛。可替代实验是固定目标和模型，给近邻相机加入额外视角编码，观察冲突样本能否更容易区分，再检查未见视角是否退化。</p>
+<h2
+id="cross-paper潜在跨文献关联索引">CROSS-PAPER：潜在跨文献关联索引</h2>
+<h3 id="topic-以跨视图聚合特征监督场景快权重">Topic:
+以跨视图聚合特征监督场景快权重</h3>
+<ul>
+<li><strong>Keywords:</strong> fast weights, attention targets, context
+pairing</li>
+<li><strong>Highlight:</strong>
+将相机查询与含图像的目标分开，在已有相机上练习未来的读取方式。表 4
+单独替换目标与单独配对都有收益。</li>
+<li><strong>Evidence:</strong> 第 6 页式 7–8，第 9 页表 4 的
+b、c、d。</li>
+<li><strong>Connection Points:</strong> 监督来源、查询输入是否可见
+RGB、更新后状态是否反馈给教师流。</li>
+<li><strong>Open Questions:</strong>
+匹配写入计算量后，跨视图目标能否在遮挡边缘继续获益？</li>
+</ul>
+<h3 id="topic-按视角分组分配场景容量">Topic: 按视角分组分配场景容量</h3>
+<ul>
+<li><strong>Keywords:</strong> local duplication, camera routing, state
+capacity</li>
+<li><strong>Highlight:</strong>
+每组独立重建，整帧选择一份逐层状态。增加副本可以缓和固定容量饱和，也会改变组内教师的观察范围。</li>
+<li><strong>Evidence:</strong> 第 18 页 A.6，第 22 页表 11–12，第 24
+页图 7。</li>
+<li><strong>Connection Points:</strong>
+总字节数、每帧激活份数、组内可见范围、路由连续性。</li>
+<li><strong>Open Questions:</strong>
+固定存储与查询预算时，怎样在边界连续性和每组观测密度间取舍？</li>
+</ul>
+<h2
+id="一般研究方向让容量跟随视角冲突">一般研究方向：让容量跟随视角冲突</h2>
+<p>这里采取一般研究分析。领域是三维视觉，任务是新视图合成，具体设置是已标定多视图、静态场景、反复查询。科学问题是哪些新增观测提供互补信息，哪些会挤占相同读取方向；快权重和相机聚类只是可选方法。</p>
+<p><strong>直接线索。</strong> 表 12 在 16 个视图时把副本从 1 增至
+16，画质下降 4.24
+dB。复制同时改变可用容量和每组能互看的样本数。若一个组只有一张图，组内教师无法从其他视角补回遮挡。因而应记录每组的可见覆盖率，而不只报告平均大小。</p>
+<p><strong>可迁移条件。</strong>
+若某一场景会被多个查询复用、准备时有更丰富的观测、查询时输入受限，可以试验把昂贵的监督变成轻量读取。若场景随时间变化，旧状态会过期。两个相同相机参数对应不同物体位置时，缺失时间条件的映射本身不可辨识。增加优化次数无法补齐缺失变量。</p>
+<p><strong>区分不确定性。</strong>
+可以用两个局部副本对同一相机的预测差异定位边界风险，但二者可能一起犯错。需要以留出图像校准分歧和误差的关系，并分别报告两组都可见、仅单组可见和均不可见区域。此为研究设想，原论文没有输出可信区间。</p>
+<h2 id="三个可以推翻的假设">三个可以推翻的假设</h2>
+<h3
+id="优先一分组收益究竟来自容量还是局部性">优先一：分组收益究竟来自容量还是局部性</h3>
+<p>表 11 说明复制有效，却同时改变分区、教师输入和存储。固定 64
+个输入、四份同宽状态、相同更新步数和同一测试轨迹。先运行位姿聚类，保存各组基数；再随机置换相机成员保持基数，另加按时间连续切段的对照。各条件按实际成员重算中心并用相同规则路由。重复随机置换，按场景配对报告
+PSNR、LPIPS、准备时间和组内相机跨度。</p>
+<p>假设是局部可见重叠提供独立收益。若随机分组在多次置换中与位姿分组同样好，且高遮挡区域也没有局部优势，就削弱这一解释。由于随机分组还会改变中心的可分性，再用每帧遍历所有副本后按真值挑选的离线上界拆解路由误差。该上界不能用于部署。</p>
+<h3
+id="优先二硬路由能否在静态场景产生可见跳变">优先二：硬路由能否在静态场景产生可见跳变</h3>
+<p>A.6
+每帧独立选组。沿连续相机轨迹寻找最近和次近中心距离接近的帧。对同一个相机分别用两份状态预测，计算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">‖</mo><msub><mi>I</mi><mi>a</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>I</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">‖</mo><mn>1</mn></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>H</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D(P)=\Vert I_a(P)-I_b(P)\Vert_1/(3HW)</annotation></semantics></math>，避免把正常相机运动算进差异。再比较硬切换、带滞回切换和边界双路融合。三者使用相同副本，单列平均激活份数、尾延迟和相对真值的误差。</p>
+<p>若边界处同机位差异并不突出，或融合只降低差异却令真值误差变大，就不能声称改进可用性。对两张错位图像做平均可能消除闪烁而造成重影。需用连续真值或可见性掩码进一步检验。</p>
+<h3
+id="优先三内循环究竟受目标还是步数驱动">优先三：内循环究竟受目标还是步数驱动</h3>
+<p>表 5 同时改动损失和步数。做点积与
+MSE、一步与三步的二乘二实验，分别在配对线性目标和注意力目标上重复。固定训练预算、初始化与样本顺序，另列等计算时间的结果。记录每步残差、更新范数和留出相机误差。如果更多步只压低写入误差而留出质量不升，则“更充分拟合促进插值”的解释需要收窄。点积目标还应检查输出尺度，避免把范数变化误读为更好拟合。</p>
+<h2 id="用一段相机漫游检验理解">用一段相机漫游检验理解</h2>
+<p>先想象只有相机轨迹，帧里究竟是白墙还是书架并不知道。图像分支先用其他视角补充当前图块，提供带外观的目标。相机分支只知道从哪里看，靠逐场景更新把方向和目标关联起来。新相机沿相同的读取路径得到特征，颜色头把每个图块还原成像素。整个过程中，预训练参数教会模型怎样快速写入，每个场景自己留下写入的结果。</p>
+<p><strong>知识地图。</strong>
+观测决定能写什么，配对决定用什么查，残差决定学什么差值，内循环决定本场景留下什么，外循环决定下一场景从何处开始。容量不足时可以增加每份宽度或增加局部副本，两者对单帧成本的影响不同。</p>
+<ol type="1">
+<li>为什么不直接把真值新视图送入内循环？部署时拿不到它。现有图像在已知位姿上提供替代监督。</li>
+<li>模型参数更多，为什么场景存储能更小？共享参数由多个场景复用，KV
+缓存和快权重是每个场景额外留下的不同状态。</li>
+<li>若只要一帧，应该选哪一个？表 15 的 64
+输入条件下，若只考虑表中三行时间，线性版最短。若要求表 1 的 PSNR 至少 31
+dB，这个选择就不合格，需重新按质量过滤。</li>
+<li>看到新视角模糊怎样排查？先比较已见和未见相机误差。两边都大时检查写入容量与优化；只在未见位置大时检查覆盖与查询漂移；只在换组附近大时再检查路由。这是诊断顺序，尚不能仅据误差图确认原因。</li>
+</ol>
+<h2 id="术语与容易混淆的对象">术语与容易混淆的对象</h2>
+<table>
+
+<thead>
+<tr>
+<th>英文</th>
+<th>中文</th>
+<th>在本文里的区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Novel View Synthesis</td>
+<td>新视图合成</td>
+<td>给定目标相机求图像，区别于估计位姿</td>
+</tr>
+<tr>
+<td>Prefilling</td>
+<td>预填</td>
+<td>每场景执行，区别于全数据集预训练</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>键值缓存</td>
+<td>逐层保留可查询条目，规模随输入增长</td>
+</tr>
+<tr>
+<td>Fast weights</td>
+<td>快权重</td>
+<td>按场景更新的参数，共享初值也参与外层训练</td>
+</tr>
+<tr>
+<td>Context pair</td>
+<td>上下文配对</td>
+<td>同相机的两种输入模态，非两台相机</td>
+</tr>
+<tr>
+<td>Plücker ray</td>
+<td>普吕克射线表示</td>
+<td>方向与矩描述直线，未给出深度</td>
+</tr>
+<tr>
+<td>Residual target</td>
+<td>残差目标</td>
+<td>式 8 的监督差值，与输出端的残差连接作用不同</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>反馈</td>
+<td>算法 1 第 33 行把读出送回含图像流</td>
+</tr>
+<tr>
+<td>Meta-initialization</td>
+<td>元初始化</td>
+<td>从多个场景学得的写入起点</td>
+</tr>
+<tr>
+<td>Local duplicate</td>
+<td>局部副本</td>
+<td>每组维护一套状态，整帧只读一组</td>
+</tr>
+<tr>
+<td>Gradient saliency</td>
+<td>梯度显著性</td>
+<td>图 4 的局部敏感度，不能代替遮挡干预</td>
+</tr>
+<tr>
+<td>Amortization</td>
+<td>成本摊销</td>
+<td>通过更多目标帧降低每帧分担的准备成本</td>
+</tr>
+</tbody>
+</table>
+<h2 id="来源证据与未验证范围">来源、证据与未验证范围</h2>
+<p>本笔记以 arXiv:2611.17331v1 的 PDF 第 1–30
+页及同版冻结精读报告为依据。报告 SHA-256 为
+92735dd147d2158df46c2700bd96aca72c838d65f1995f289be19d8b4903e146。重点回查式
+6–8、算法 1、表 4–6、表 11–15 与附录
+A.6。表格数据为作者报告，误差递推是背景数学在简化模型下的推导。冲突诊断、上界和路由实验均为独立研究设想，没有运行结果。跨文献分析延期，索引只保留本篇的检索维度。未据外部模型卡或演示补写科学结论。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/Hexo/categories/Paper-Reading/" class="category-chain-item">Paper Reading</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models（完整精读与研究笔记）</div>
+      <div>https://zq111724.github.io/Hexo/TTB_Full/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>John Doe</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月21日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/Hexo/js/events.js" ></script>
+<script  src="/Hexo/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/Hexo/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/Hexo/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/Hexo/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,1155 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/Hexo/img/fluid.png">
+  <link rel="icon" href="/Hexo/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="John Doe">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="给定多张已标定照片，DVSM 用同一套 Transformer 写入和读取场景信息。它把跨视图注意力的键值缓存下来，换机位时只需输入目标相机，还能分别调整重建和渲染的图块大小。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DVSM：换一个机位，为什么不用重新处理所有照片？">
+<meta property="og:url" content="https://zq111724.github.io/Hexo/DVSM/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="给定多张已标定照片，DVSM 用同一套 Transformer 写入和读取场景信息。它把跨视图注意力的键值缓存下来，换机位时只需输入目标相机，还能分别调整重建和渲染的图块大小。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zq111724.github.io/Hexo/DVSM/Figures/Figure_01.jpg">
+<meta property="article:published_time" content="2026-12-20T08:55:42.000Z">
+<meta property="article:modified_time" content="2026-12-20T10:22:19.473Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="Feed-Forward">
+<meta property="article:tag" content="Latent Representation">
+<meta property="article:tag" content="Learning Prior">
+<meta property="article:tag" content="Multi-View">
+<meta property="article:tag" content="Novel View Synthesis">
+<meta property="article:tag" content="Sparse-View">
+<meta property="article:tag" content="Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zq111724.github.io/Hexo/DVSM/Figures/Figure_01.jpg">
+  
+  
+  
+  <title>DVSM：换一个机位，为什么不用重新处理所有照片？ - Hexo</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/Hexo/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/Hexo/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/Hexo/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/Hexo/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":false,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/Hexo/js/utils.js" ></script>
+  <script  src="/Hexo/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/Hexo/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/knowledge/" target="_self">
+                
+                <span>Knowledge</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/knowledge/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>Knowledge</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/Hexo/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="DVSM：换一个机位，为什么不用重新处理所有照片？"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-20 16:55" pubdate>
+          2026年12月20日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          52 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">DVSM：换一个机位，为什么不用重新处理所有照片？</h1>
+            
+            
+              <div class="markdown-body">
+                
+
+
+<details class="top-toc">
+    <summary>目录</summary>
+    <nav aria-label="文章目录">
+        <ol class="top-toc-list"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%8D%A2%E4%B8%80%E4%B8%AA%E6%9C%BA%E4%BD%8D%E5%93%AA%E4%BA%9B%E8%AE%A1%E7%AE%97%E5%8F%AF%E4%BB%A5%E7%95%99%E4%B8%8B"><span class="top-toc-list-text">换一个机位，哪些计算可以留下？</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%80%E5%BC%A0%E7%9B%AE%E6%A0%87%E7%85%A7%E7%89%87%E6%98%AF%E6%80%8E%E6%A0%B7%E7%AE%97%E5%87%BA%E6%9D%A5%E7%9A%84"><span class="top-toc-list-text">一张目标照片是怎样算出来的？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%85%88%E6%8A%8A%E6%9C%BA%E4%BD%8D%E5%8F%98%E6%88%90%E4%B8%80%E5%BC%A0%E5%B0%84%E7%BA%BF%E5%9B%BE"><span class="top-toc-list-text">先把机位变成一张射线图</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%BA%90%E5%9B%BE%E5%85%88%E4%BA%A4%E6%8D%A2%E4%BF%A1%E6%81%AF%E7%9B%AE%E6%A0%87%E6%8C%89%E5%B1%82%E6%A3%80%E7%B4%A2"><span class="top-toc-list-text">源图先交换信息，目标按层检索</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%AA%E6%9C%89%E7%9B%B8%E6%9C%BA%E7%9A%84%E7%9B%AE%E6%A0%87%E5%88%86%E6%94%AF%E6%80%8E%E6%A0%B7%E5%AD%A6%E4%BC%9A%E6%89%BE%E9%A2%9C%E8%89%B2"><span class="top-toc-list-text">只有相机的目标分支怎样学会找颜色？</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%8A%8A%E5%85%B1%E4%BA%AB%E5%92%8C%E8%B7%A8%E5%9B%BE%E8%9E%8D%E5%90%88%E5%88%86%E5%BC%80%E9%AA%8C%E8%AF%81"><span class="top-toc-list-text">把共享和跨图融合分开验证</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%85%88%E9%AA%8C%E5%92%8C%E5%9B%BE%E5%9D%97%E5%A4%A7%E5%B0%8F%E5%88%86%E5%88%AB%E5%BD%B1%E5%93%8D%E5%93%AA%E4%B8%80%E7%AC%94%E5%BC%80%E9%94%80"><span class="top-toc-list-text">先验和图块大小，分别影响哪一笔开销？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%9C%A8%E6%BA%90%E5%9B%BE%E7%AB%AF%E5%8A%A0%E5%85%A5-dinov3"><span class="top-toc-list-text">在源图端加入 DINOv3</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%BB%BA%E5%9C%BA%E4%B8%80%E6%AC%A1%E6%B8%B2%E6%9F%93%E5%A4%9A%E6%AC%A1"><span class="top-toc-list-text">建场一次，渲染多次</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%90%8C%E6%A0%B7%E7%BB%99-64-%E5%BC%A0%E7%85%A7%E7%89%87%E5%93%AA%E4%B8%80%E9%A1%B9%E6%9B%B4%E5%BF%AB"><span class="top-toc-list-text">同样给 64 张照片，哪一项更快？</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E7%94%BB%E9%9D%A2%E6%B8%85%E6%99%B0%E4%BB%A5%E5%90%8E%E8%BF%98%E8%A6%81%E6%A3%80%E6%9F%A5%E4%BB%80%E4%B9%88"><span class="top-toc-list-text">画面清晰以后，还要检查什么？</span></a></li></ol>
+    </nav>
+</details>
+
+                <figure>
+<img src="/Hexo/DVSM/Figures/Figure_01.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure 1 — 上路写入场景，下路按目标相机读取" />
+<figcaption aria-hidden="true">Figure 1 —
+上路写入场景，下路按目标相机读取</figcaption>
+</figure>
+<p><a href="/Hexo/DVSM_Full/">阅读完整精读报告</a></p>
+<!-- PAPER-METADATA BEGIN -->
+<p><strong>论文版本：</strong>
+arXiv:2605.29891v1（2026-05-28）；核验时为最新版（2026-12-20）。</p>
+<p><strong>官方资源：</strong> <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2605.29891">arXiv</a> | <a
+target="_blank" rel="noopener" href="https://arxiv.org/pdf/2605.29891v1">PDF</a> | <a
+target="_blank" rel="noopener" href="https://github.com/NVlabs/DVSM">Code</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/nvidia/DVSM">Model</a> | <a
+target="_blank" rel="noopener" href="https://huggingface.co/spaces/nvidia/DVSM">Demo</a></p>
+<!-- PAPER-METADATA END -->
+<h2 id="换一个机位哪些计算可以留下">换一个机位，哪些计算可以留下？</h2>
+<p>假设手头有 32
+张客厅照片，每张都有相机内参和位姿。现在想沿着沙发走一圈，合成 100
+个新视角。第一个目标机位需要找出窗框、桌角和沙发扶手。到了第二个机位，<strong>为什么还要让原来的
+32 张照片从头互相匹配一次？</strong></p>
+<p>这里假设客厅里的物体都保持静止，新机位画面中的大部分内容都能从源照片推断出来。机位可以是新的，但如果
+32 张照片都只拍到沙发正面，就无法凭这些照片唯一确定背面的花纹。</p>
+<p>这个问题来自大型视图合成模型（Large View Synthesis
+Model，LVSM）的一种设计。原来的仅解码器方案把源照片和一个目标相机的特征拼在一起做注意力。好处是源图可以直接和目标交互，代价是源图的中间状态也可能受目标影响。换了机位，旧状态就未必适用。</p>
+<p>DVSM 将这件事拆成两个问题。</p>
+<ul>
+<li><strong>什么可以复用？</strong>
+先让源图彼此交换信息，把各层可供查询的键和值（Key、Value，简称
+KV）保存下来。目标相机随后加入，只从这份场景信息中检索外观。</li>
+<li><strong>谁来组织和读取这些信息？</strong> 两阶段用同一套
+Transformer。写入时能看到颜色，读取时只有目标相机。作者想检验，同一组参数能否让这两种输入在同一机位找到更相近的场景内容。</li>
+</ul>
+<p>前者解释换机位时节省的计算，后者需要靠消融实验判断。图 1
+的实线向下传递
+KV，虚线表示相同的网络权重。每个场景都有自己的缓存，训练得到的权重可以用在不同场景上。</p>
+<figure>
+<img src="/Hexo/DVSM/Figures/Figure_03.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure 3 — 拼接重算、逐图编码后缓存、跨图融合后缓存" />
+<figcaption aria-hidden="true">Figure 3 —
+拼接重算、逐图编码后缓存、跨图融合后缓存</figcaption>
+</figure>
+<p>图 3 中、右两列都能缓存。中列的 Efficient LVSM
+逐张处理照片，等目标出现后再查询各图。右列的 DVSM
+提前让源图交互，并把两次执行的相应权重绑在一起。比较这两列时要同时记住这两个变化。</p>
+<h2 id="一张目标照片是怎样算出来的">一张目标照片是怎样算出来的？</h2>
+<h3 id="先把机位变成一张射线图">先把机位变成一张射线图</h3>
+<p>给定相机位姿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+和内参
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>，可以为每个像素算出一条穿过镜头中心、指向场景的射线。论文用普吕克坐标（Plücker
+coordinates）写成六个数。以相机到世界的旋转
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>、平移
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>
+和齐次像素坐标
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+为例，先反投影并单位化，再求力矩。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><mi>R</mi><msup><mi>K</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>R</mi><msup><mi>K</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>u</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>u</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>×</mo><mi>d</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">d=\frac{RK^{-1}u}{\|RK^{-1}u\|_2},\qquad
+\mathcal R(P,K)_u=(o\times d,d).</annotation></semantics></math></p>
+<p>其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+表示方向，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">o\times d</annotation></semantics></math>
+帮助区分方向相同但位置不同的直线。沿线移动取点，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo>+</mo><mi>s</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mi>d</mi><mo>=</mo><mi>o</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">(o+sd)\times d=o\times d</annotation></semantics></math>。这也说明，射线本身没有告诉模型桌角离镜头多远。</p>
+<p>将相邻像素切成图块（patch），每块映射成一个特征向量（token）。用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>r</mi></msub><annotation encoding="application/x-tex">E_r</annotation></semantics></math>
+表示射线投影，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>c</mi></msub><annotation encoding="application/x-tex">E_c</annotation></semantics></math>
+表示颜色投影，LN
+表示层归一化。按论文式（3），有颜色的上下文与只有相机的目标分别从下面两组向量出发。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>E</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">X_c=\operatorname{LN}\big(E_r(\mathcal R(P,K))+E_c(I)\big),</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">X_t=\operatorname{LN}\big(E_r(\mathcal R(P&#39;,K&#39;))\big).</annotation></semantics></math></p>
+<p>这里
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+是源照片，撇号表示目标机位。两条路径共用射线投影和归一化。以 256×256
+的图像、边长 8 的图块为例，每幅图有 1024 个位置。两张源图产生 2048
+个位置，一个目标相机产生 1024
+个查询。两边可以有不同长度，映射后的特征宽度相同。</p>
+<h3 id="源图先交换信息目标按层检索">源图先交换信息，目标按层检索</h3>
+<p>图 1
+中一个块依次包含图内注意力、前馈网络、跨视图注意力、前馈网络。论文的主干有
+12
+个这样的块，块内各子层采用预归一化和残差连接，查询与键还会做归一化。图内注意力让同一幅照片上的各位置相互参照。跨视图注意力则让一张图中的桌角利用另一张图中的桌面边缘。</p>
+<p>重建时，每一层都留下这一层用于跨视图注意力的键和值。整个场景可以写成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>ℓ</mi></msub><mo>,</mo><msub><mi>V</mi><mi>ℓ</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>ℓ</mi><mo>=</mo><mn>1</mn></mrow><mi>L</mi></msubsup></mrow><annotation encoding="application/x-tex">S=\{(K_\ell,V_\ell)\}_{\ell=1}^{L}</annotation></semantics></math>。此处
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">K_\ell</annotation></semantics></math>
+表示注意力的键，区别于相机内参。越到深层，源图特征越有机会包含其他相机提供的信息。这个缓存由源照片和标定决定，建立时不需要知道稍后会查询哪台相机。</p>
+<p>渲染时，目标序列先在自己图内交换信息，再生成查询
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">Q_\ell</annotation></semantics></math>，读取对应层的缓存。沿用图
+2 的简写，省去各头的归一化细节，有</p>
+<p><span class="math display">$$Y_\ell=\operatorname{softmax}_{\rm
+source}(Q_\ell K_\ell^T)V_\ell.$$</span></p>
+<p>第一步给每个目标位置和每个源位置算相关分数。第二步沿源位置归一化。第三步按这些权重汇总值向量。一个目标位置可以从多张源图读取外观。机位变化时，查询和权重分布随之变化，原有
+KV 可以保留。各目标独立渲染，不依赖前一帧的结果。</p>
+<p>最后按式（4）将目标序列
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>t</mi><mo>,</mo><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">X_{t,L}</annotation></semantics></math>
+映射为 RGB。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">PixShuf</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">Linear</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>,</mo><mi>L</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar I=\operatorname{PixShuf}\big(\operatorname{Linear}(\operatorname{LN}(X_{t,L}))\big).</annotation></semantics></math></p>
+<p>以一个输出块覆盖 8×8 个像素为例，线性层为每块预测 192
+个颜色分量，像素重排（pixel shuffle）再把它们放到对应的 64
+个像素上。整个过程可直接得到新视图，无须输出点云、高斯或深度图。</p>
+<h3
+id="只有相机的目标分支怎样学会找颜色">只有相机的目标分支怎样学会找颜色？</h3>
+<p><strong>训练时需要目标视角的真实 RGB。</strong> 目标图
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>′</mo></msup><annotation encoding="application/x-tex">I&#39;</annotation></semantics></math>
+在式（2）里监督最终预测，推理时只给所需的相机参数和已建缓存。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mrow><mi mathvariant="normal">MSE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mrow><mi mathvariant="normal">Percep</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>,</mo><msup><mi>I</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L=\operatorname{MSE}(\bar I,I&#39;)+\lambda\operatorname{Percep}(\bar I,I&#39;).</annotation></semantics></math></p>
+<p>第一项是逐像素均方误差，第二项是感知损失，默认
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\lambda=0.2</annotation></semantics></math>。论文为后者引用
+Johnson 等的工作 [31]，评测另列
+LPIPS。仅凭“感知损失”这个名称，无法断定训练直接优化的就是表里的
+LPIPS。</p>
+<p>共享参数为什么可能有帮助？把预测写作
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>I</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mi>R</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>P</mi><mo>′</mo></msup><mo>,</mo><msup><mi>K</mi><mo>′</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar I=R_w(P&#39;,K&#39;,S)</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>C</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>,</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S=C_w(I,P,K)</annotation></semantics></math>。沿计算图求导，同一参数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+会收到两部分梯度。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>d</mi><mi>w</mi></mrow></mfrac><mo>=</mo><msub><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mi>S</mi></msub><mo>+</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>S</mi></mrow></mfrac><mfrac><mrow><mi>∂</mi><mi>S</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\mathcal L}{dw}
+=\left.\frac{\partial\mathcal L}{\partial w}\right|_{S}
++\frac{\partial\mathcal L}{\partial S}\frac{\partial S}{\partial w}.</annotation></semantics></math></p>
+<p>第一项来自读取和合成，第二项通过缓存回到写入端。独立网络也能反传到上游。共享的特殊之处在于，两部分共同更新同一组参数。这是对训练机制的解释，论文没有另设强制两路特征相等的损失。</p>
+<h2 id="把共享和跨图融合分开验证">把共享和跨图融合分开验证</h2>
+<p>下面选取第 4.1 节表 1 中的四组对照（a、f、g、h）。这四组在 DL3DV
+上都用 32 张源图，训练分辨率最终升至 720p，图块边长为 16，特征宽度为 768
+通道，跨图注意力层数为 12。这里的建场指一次性处理源图并建立 KV
+缓存。峰值信噪比（PSNR）越高，像素误差越小。每秒渲染帧数（FPS）在单张
+A100 上测量。</p>
+<table>
+<thead>
+<tr>
+<th>表 1</th>
+<th>源图之间交互</th>
+<th>两阶段共享</th>
+<th style="text-align: right;">可训练参数</th>
+<th style="text-align: right;">PSNR ↑</th>
+<th style="text-align: right;">建场</th>
+<th style="text-align: right;">帧率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>有</td>
+<td>是</td>
+<td style="text-align: right;">164M</td>
+<td style="text-align: right;">24.60 dB</td>
+<td style="text-align: right;">0.39 秒</td>
+<td style="text-align: right;">56.1</td>
+</tr>
+<tr>
+<td>f</td>
+<td>有</td>
+<td>否</td>
+<td style="text-align: right;">308M</td>
+<td style="text-align: right;">23.19 dB</td>
+<td style="text-align: right;">0.39 秒</td>
+<td style="text-align: right;">56.1</td>
+</tr>
+<tr>
+<td>g</td>
+<td>无</td>
+<td>是</td>
+<td style="text-align: right;">164M</td>
+<td style="text-align: right;">22.98 dB</td>
+<td style="text-align: right;">0.16 秒</td>
+<td style="text-align: right;">56.9</td>
+</tr>
+<tr>
+<td>h</td>
+<td>无</td>
+<td>否</td>
+<td style="text-align: right;">308M</td>
+<td style="text-align: right;">21.89 dB</td>
+<td style="text-align: right;">0.16 秒</td>
+<td style="text-align: right;">57.3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>先竖着看 a 和 f。</strong> 完全解绑以后，可训练参数从 164M
+增至 308M，帧率相同，PSNR 低 1.41 dB。再比较 g 和
+h，即使逐图建立缓存，共享仍带来 1.09 dB
+的收益。表中还单独拆过输入投影，PSNR 从 24.60 降到 24.20 dB。</p>
+<p><strong>再看 a 和 g。</strong>
+保持共享，只把重建时的跨视图注意力换成图内注意力，建场省了 0.23 秒，PSNR
+损失 1.62
+dB。即使目标最后能查询所有源图，让源图提前交换信息仍有价值。</p>
+<figure>
+<img src="/Hexo/DVSM/Figures/Figure_02.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure 2 — 同一机位的两路检索特征随层数的变化" />
+<figcaption aria-hidden="true">Figure 2 —
+同一机位的两路检索特征随层数的变化</figcaption>
+</figure>
+<p>图 2
+做了一个诊断实验。选同一机位，一次让网络看到真实颜色，一次仅给相机，比较两条路径从相同
+KV
+取回的特征。共享模型的蓝线在最后几层仍保持较高余弦相似度，独立权重的橙线明显下降。</p>
+<p>这能解释为何作者关注特征对齐，仍不足以证明对齐就是质量提高的原因。举个数学例子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,1)</annotation></semantics></math>
+与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(100,-1)</annotation></semantics></math>
+的余弦相似度约为
+0.9998。如果决定前景颜色的恰是第二个分量，两个预测仍可能差别很大。还需要看具体位置、输出和视角变化。</p>
+<h2
+id="先验和图块大小分别影响哪一笔开销">先验和图块大小，分别影响哪一笔开销？</h2>
+<h3 id="在源图端加入-dinov3">在源图端加入 DINOv3</h3>
+<p>式（5）在源图归一化之前加上经过线性投影
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+的预训练视觉特征
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(I)</annotation></semantics></math>。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">LN</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>E</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>A</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">X_c=\operatorname{LN}\big(E_r(\mathcal R(P,K))+E_c(I)+AF(I)\big).</annotation></semantics></math></p>
+<p>预训练模型倾向于对颜色变化保持稳定，合成照片却必须还原颜色，所以 RGB
+路径继续保留。目标端没有运行 DINOv3，它从已包含这些特征的 KV
+里取信息。</p>
+<figure>
+<img src="/Hexo/DVSM/Figures/Figure_04.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure 4 — 源端注入 DINOv3 与渲染分支早期特征" />
+<figcaption aria-hidden="true">Figure 4 — 源端注入 DINOv3
+与渲染分支早期特征</figcaption>
+</figure>
+<p>图 4 红框内，有先验的渲染分支在第 5–7 层较早出现桌面轮廓。按表 1
+的行标签复算，冻结 DINOv3 时为 25.12 dB，较基线高 0.52 dB，微调时为
+25.64 dB，高 1.04 dB。第 10 页正文将两项增益的次序写反。两种配置建场都从
+0.39 秒增加到 0.65 秒，渲染仍在 56 FPS 左右。</p>
+<h3 id="建场一次渲染多次">建场一次，渲染多次</h3>
+<p>设
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+是源图数，每张源图有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>c</mi></msub><annotation encoding="application/x-tex">N_c</annotation></semantics></math>
+个位置，每个目标有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>t</mi></msub><annotation encoding="application/x-tex">N_t</annotation></semantics></math>
+个位置，共查询
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+次。只数图 3 中单层注意力的查询与键配对次数，DVSM 的主要两项为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><msub><mi>N</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>T</mi><msub><mi>N</mi><mi>t</mi></msub><mi>V</mi><msub><mi>N</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">C=(VN_c)^2+T N_t VN_c.</annotation></semantics></math></p>
+<p>第一项来自源图联合处理，第二项来自每次读取缓存。若每张图均有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+个位置，原始拼接方案要为每个目标处理
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">(V+1)N</annotation></semantics></math>
+个位置，共
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><msup><mi>N</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">T(V+1)^2N^2</annotation></semantics></math>
+次配对。缓存让源图联合处理只付一次代价。它仍保留了源图数的平方项，也没有消除逐帧读取成本。</p>
+<p>于是可以分别选择重建、渲染的有效图块边长
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p_1,p_2)</annotation></semantics></math>。同一画幅下，边长从
+8 增至 16，位置数约减至四分之一。怎样继续共享输入投影？第 3.4
+节固定实际投影核的边长
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，通常取两者最大值，使用预训练模型时按它的分块大小。第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+阶段先把输入调整到约
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mi>/</mi><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>q</mi><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mi>/</mi><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">(H/p_i)q\times(W/p_i)q</annotation></semantics></math>，块数取整后再投影。改变的是网格密度，共用的投影参数不必更换。</p>
+<figure>
+<img src="/Hexo/DVSM/Figures/Figure_05.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure 5 — 左图衡量每场景准备时间，右图衡量每个目标视角的渲染时间" />
+<figcaption aria-hidden="true">Figure 5 —
+左图衡量每场景准备时间，右图衡量每个目标视角的渲染时间</figcaption>
+</figure>
+<p>图 5 同样用了 32 张源照片，在 720p
+下比较不同的图块大小、通道数和层数。左图横轴是每个场景的建场时间，右图横轴是每帧渲染时间，纵轴都是
+PSNR。括号中的两个数依次表示重建和渲染的有效图块边长。沿着两组只改渲染端的配置看，两幅图就能对应起来。</p>
+<ul>
+<li><strong>从 ps16 到 (16,8)</strong>，重建端仍用
+16，左图中两点的横坐标几乎相同。目标端分块更细，右图中的数据点向右上方移动，PSNR
+提高，每帧也更耗时。</li>
+<li><strong>从 ps8 到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(8,16)</annotation></semantics></math></strong>，重建端仍用
+8，建场时间也近似不变。目标端分块变粗，右图中的数据点向左下方移动，每帧更快，代价是
+PSNR 下降。</li>
+</ul>
+<p>回到前面的配对次数，固定源端和画幅，目标图块边长从 8 增至
+16，目标位置数和该层跨注意力的查询与键配对次数都约减至原来的四分之一，但整帧还包含其他计算，不能据此推断渲染会快四倍。</p>
+<h2 id="同样给-64-张照片哪一项更快">同样给 64 张照片，哪一项更快？</h2>
+<p>在 DL3DV 的 64 视图测试中，以下数据取自附录表 G，按 544×960
+计时。作者以随机输入运行五次取中位数，渲染不合批。最后一列是根据建场一次再串行渲染
+30 帧估算的总时间，不含输入输出开销。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">PSNR ↑</th>
+<th style="text-align: right;">LPIPS ↓</th>
+<th style="text-align: right;">建场</th>
+<th style="text-align: right;">FPS ↑</th>
+<th style="text-align: right;">推理峰值</th>
+<th style="text-align: right;">30 帧估算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LaCT（作者重实现）</td>
+<td style="text-align: right;">28.30</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">8.7 秒</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">44G</td>
+<td style="text-align: right;">11.7 秒</td>
+</tr>
+<tr>
+<td>DVSM，ps16 + DINOv3</td>
+<td style="text-align: right;">28.90</td>
+<td style="text-align: right;">0.135</td>
+<td style="text-align: right;">5.2 秒</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">14G</td>
+<td style="text-align: right;">7.2 秒</td>
+</tr>
+<tr>
+<td>DVSM，ps8</td>
+<td style="text-align: right;">29.71</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">60 秒</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">40G</td>
+<td style="text-align: right;">90 秒</td>
+</tr>
+</tbody>
+</table>
+<p>表 3 引用了 LaCT 原报告的 1.8 FPS。拿 15 除以 1.8 会得到约 8.3
+倍，换成附录的统一测量则是 <strong>1.5
+倍</strong>。讨论同一计时协议下的速度，后一个数字更合适。ps8
+在这里没有加入 DINOv3，两行 DVSM
+还同时改变了先验配置，不能把全部差距归给图块大小。</p>
+<p>另一个常见疑问是能否超过 3DGS。表 3 中同给 64 张，ps8 的 29.71 dB
+高于逐场景优化 3DGS 的 26.43 dB。作者在第 4.3 节说明，受显存限制，DVSM
+在这组 DL3DV 实验中未能处理全部输入，因此接下来比较的是用 64 张的 DVSM
+和用全部 200–400 张的 3DGS。后者达到 29.82 dB，结构相似性 SSIM
+也更高，感知距离 LPIPS 同为 0.120。两者画质接近时，3DGS 的渲染帧率超过
+50，ps8 为 1。选型时需要把准备时间和后续浏览分别计算。</p>
+<h2 id="画面清晰以后还要检查什么">画面清晰以后，还要检查什么？</h2>
+<p>在双视图 Re10K 的 256×256 测试中，ps8 加 DINOv3 达到 31.23
+dB，未加先验时为 29.98
+dB。双视图训练每个场景采两张源图和三张目标真图。密集输入模型则在 DL3DV
+上从 2、4、8、16、32 张中采样，测试扩展到 64
+张。两套实验都没有给出单视图性能。</p>
+<p>相机条件也值得单独检查。附录表 H 接入外部 π³
+估计位姿，仍使用真实内参。这个组合可以免去离线
+COLMAP，目标机位仍需明确指定。该表与表 2
+的视角抽样有差异，两表分数之差不能直接当作估姿误差。</p>
+<figure>
+<img src="/Hexo/DVSM/Figures/Figure_G.jpg" srcset="/Hexo/img/loading.gif" lazyload
+alt="Figure G — 同一泳池换机位后，红箭头标出的躺椅消失" />
+<figcaption aria-hidden="true">Figure G —
+同一泳池换机位后，红箭头标出的躺椅消失</figcaption>
+</figure>
+<p>图 G
+是理解这项工作边界最直接的例子。上排看近处的躺椅，下排对照真实图和模型输出。切换到外推机位后，真实图里还能看到椅子，DVSM
+却把那块区域画成了地板。</p>
+<p>一份固定的 KV
+缓存保证多个机位使用相同的输入证据。每次查询怎样解释这些证据，仍由网络独立决定。图
+G
+的上下两排展示了两个目标机位的结果。图中能看到躺椅在第二个机位的预测里消失了，却看不出有多少张源照片拍到了它，也无法据此判定消失的原因。</p>
+<p>要检查这类失败是否集中在观测不足的区域，可以先用可靠的深度和相机参数核对遮挡，按每处表面在多少张源照片中可见来分组，再沿相机轨迹追踪同一物体何时出现、何时消失。分组能定位哪些区域更容易出错。要进一步解释原因，还需控制相机基线、遮挡程度和重复纹理引起的匹配歧义。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/Hexo/categories/Paper-Reading/" class="category-chain-item">Paper Reading</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/Hexo/tags/Novel-View-Synthesis/" class="print-no-link">#Novel View Synthesis</a>
+      
+        <a href="/Hexo/tags/Multi-View/" class="print-no-link">#Multi-View</a>
+      
+        <a href="/Hexo/tags/Sparse-View/" class="print-no-link">#Sparse-View</a>
+      
+        <a href="/Hexo/tags/Feed-Forward/" class="print-no-link">#Feed-Forward</a>
+      
+        <a href="/Hexo/tags/Transformer/" class="print-no-link">#Transformer</a>
+      
+        <a href="/Hexo/tags/Learning-Prior/" class="print-no-link">#Learning Prior</a>
+      
+        <a href="/Hexo/tags/Latent-Representation/" class="print-no-link">#Latent Representation</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>DVSM：换一个机位，为什么不用重新处理所有照片？</div>
+      <div>https://zq111724.github.io/Hexo/DVSM/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>John Doe</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月20日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/Hexo/TTB/" title="TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/Hexo/LVSM/" title="LVSM：以最小三维归纳偏置实现稀疏视角新视角合成">
+                        <span class="hidden-mobile">LVSM：以最小三维归纳偏置实现稀疏视角新视角合成</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/Hexo/js/events.js" ></script>
+<script  src="/Hexo/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/Hexo/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/Hexo/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/Hexo/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

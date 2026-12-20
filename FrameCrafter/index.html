@@ -79,11 +79,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/Hexo/css/custom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"zq111724.github.io","root":"/Hexo/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":false,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/Hexo/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -182,6 +186,18 @@
             </li>
           
         
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/Hexo/knowledge/" target="_self">
+                
+                <span>Knowledge</span>
+              </a>
+            </li>
+          
+        
         
           <li class="nav-item" id="search-btn">
             <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
@@ -273,6 +289,20 @@
                 <div class="mobile-grid-item">
                   <i class="iconfont icon-user-fill"></i>
                   <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/Hexo/knowledge/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>Knowledge</span>
                 </div>
               </a>
             </div>
@@ -392,6 +422,20 @@
             
               <div class="markdown-body">
                 
+
+
+<details class="top-toc">
+    <summary>目录</summary>
+    <nav aria-label="文章目录">
+        <ol class="top-toc-list"><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B0%86%E7%A8%80%E7%96%8F%E8%A7%86%E8%A7%92%E5%90%88%E6%88%90%E8%A7%86%E4%B8%BA%E8%A7%86%E9%A2%91%E8%A1%A5%E5%85%A8"><span class="top-toc-list-text">1.
+为什么将稀疏视角合成视为视频补全？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%A0%B8%E5%BF%83%E6%8A%80%E6%9C%AF%E9%80%BB%E8%BE%91"><span class="top-toc-list-text">核心技术逻辑</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BF%9D%E7%95%99%E9%80%90%E8%A7%86%E5%9B%BE%E6%BD%9C%E5%8F%98%E9%87%8F%E4%B8%8E%E5%87%A0%E4%BD%95%E5%AF%B9%E5%BA%94"><span class="top-toc-list-text">2. 保留逐视图潜变量与几何对应</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E9%80%90%E8%A7%86%E5%9B%BE%E7%8B%AC%E7%AB%8B-vae-%E7%BC%96%E7%A0%81"><span class="top-toc-list-text">2.1 逐视图独立 VAE 编码</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BB%A5%E6%9F%A5%E8%AF%A2%E7%9B%B8%E6%9C%BA%E4%B8%BA%E4%B8%AD%E5%BF%83%E7%9A%84%E5%B0%84%E7%BA%BF%E6%9D%A1%E4%BB%B6"><span class="top-toc-list-text">2.2 以查询相机为中心的射线条件</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E4%BB%8E%E8%A7%86%E9%A2%91-dit-%E5%88%B0%E6%97%A0%E5%BA%8F%E8%A7%86%E5%9B%BE%E6%9D%A1%E4%BB%B6%E7%94%9F%E6%88%90%E5%99%A8"><span class="top-toc-list-text">3. 从视频 DiT
+到无序视图条件生成器</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%BE%93%E5%85%A5%E5%BC%A0%E9%87%8F%E4%B8%8E%E8%B7%A8%E8%A7%86%E5%9B%BE%E4%BF%A1%E6%81%AF%E4%BA%A4%E4%BA%92"><span class="top-toc-list-text">3.1 输入张量与跨视图信息交互</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%A7%BB%E9%99%A4%E6%97%B6%E9%97%B4-rope"><span class="top-toc-list-text">3.2 为什么移除时间 RoPE？</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E8%AE%AD%E7%BB%83%E4%B8%8E%E6%8E%A8%E7%90%86%E7%9B%91%E7%9D%A3%E7%9A%84%E6%98%AF%E7%9B%AE%E6%A0%87%E9%80%9F%E5%BA%A6%E8%80%8C%E9%9D%9E%E7%9B%B4%E6%8E%A5%E5%83%8F%E7%B4%A0%E5%9B%9E%E5%BD%92"><span class="top-toc-list-text">4.
+训练与推理：监督的是目标速度，而非直接像素回归</span></a></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E5%AE%9E%E9%AA%8C%E5%93%AA%E4%BA%9B%E8%AE%BE%E8%AE%A1%E7%9C%9F%E6%AD%A3%E6%9C%89%E6%95%88"><span class="top-toc-list-text">5. 实验：哪些设计真正有效？</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%85%AD%E8%A7%86%E5%9B%BE%E7%94%9F%E6%88%90%E8%B4%A8%E9%87%8F%E4%B8%8E%E8%A7%86%E9%A2%91%E5%85%88%E9%AA%8C"><span class="top-toc-list-text">5.1 六视图生成质量与视频先验</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E7%BB%93%E6%9E%84%E6%B6%88%E8%9E%8D%E9%80%90%E8%A7%86%E5%9B%BE%E7%BC%96%E7%A0%81%E6%98%AF%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E6%94%B9%E5%8F%98"><span class="top-toc-list-text">5.2
+结构消融：逐视图编码是最关键的改变</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E8%BE%93%E5%85%A5%E6%8E%92%E5%88%97%E7%A8%B3%E5%AE%9A%E6%80%A7%E8%BF%91%E4%BC%BC%E4%B8%8D%E5%8F%98%E8%80%8C%E9%9D%9E%E4%B8%A5%E6%A0%BC%E8%AF%81%E6%98%8E"><span class="top-toc-list-text">5.3
+输入排列稳定性：近似不变而非严格证明</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E4%BD%8E%E6%95%B0%E6%8D%AE%E9%87%8F%E9%80%82%E9%85%8D%E8%83%BD%E5%90%A6%E6%88%90%E7%AB%8B"><span class="top-toc-list-text">5.4 低数据量适配能否成立？</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%B3%9B%E5%8C%96%E8%AE%A1%E7%AE%97%E6%88%90%E6%9C%AC%E4%B8%8E%E4%B8%89%E7%BB%B4%E4%B8%80%E8%87%B4%E6%80%A7"><span class="top-toc-list-text">6. 泛化、计算成本与三维一致性</span></a><ol class="top-toc-list-child"><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E5%8F%AF%E5%8F%98%E8%BE%93%E5%85%A5%E4%B8%8E%E5%A4%9A%E7%9B%AE%E6%A0%87%E7%94%9F%E6%88%90"><span class="top-toc-list-text">可变输入与多目标生成</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E6%8E%A8%E7%90%86%E6%AD%A5%E6%95%B0%E4%B8%8E%E8%B4%A8%E9%87%8F%E7%9A%84%E6%9D%83%E8%A1%A1"><span class="top-toc-list-text">推理步数与质量的权衡</span></a></li><li class="top-toc-list-item top-toc-list-level-3"><a class="top-toc-list-link" href="#%E7%94%9F%E6%88%90%E5%9B%BE%E5%83%8F%E6%98%AF%E5%90%A6%E6%9C%89%E5%88%A9%E4%BA%8E%E4%B8%89%E7%BB%B4%E9%87%8D%E5%BB%BA"><span class="top-toc-list-text">生成图像是否有利于三维重建？</span></a></li></ol></li><li class="top-toc-list-item top-toc-list-level-2"><a class="top-toc-list-link" href="#%E6%8A%80%E6%9C%AF%E8%B4%A1%E7%8C%AE%E4%B8%8E%E8%83%BD%E5%8A%9B%E8%BE%B9%E7%95%8C"><span class="top-toc-list-text">7. 技术贡献与能力边界</span></a></li></ol>
+    </nav>
+</details>
+
                 <figure>
 <img src="/Hexo/FrameCrafter/Figures/Figure_01.jpg" srcset="/Hexo/img/loading.gif" lazyload
 alt="Figure 1 — 视频生成先验与稀疏视角合成" />
@@ -1077,9 +1121,9 @@ href="/Hexo/FrameCrafter_Full/">完整精读报告</a>；本文图片均为同�
       
         <a href="/Hexo/tags/Novel-View-Synthesis/" class="print-no-link">#Novel View Synthesis</a>
       
-        <a href="/Hexo/tags/Sparse-View/" class="print-no-link">#Sparse-View</a>
-      
         <a href="/Hexo/tags/Multi-View/" class="print-no-link">#Multi-View</a>
+      
+        <a href="/Hexo/tags/Sparse-View/" class="print-no-link">#Sparse-View</a>
       
         <a href="/Hexo/tags/Transformer/" class="print-no-link">#Transformer</a>
       
@@ -1179,19 +1223,6 @@ href="/Hexo/FrameCrafter_Full/">完整精读报告</a>；本文图片均为同�
 
     <div class="side-col d-none d-lg-block col-lg-2">
       
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
 
     </div>
   </div>
@@ -1322,110 +1353,6 @@ href="/Hexo/FrameCrafter_Full/">完整精读报告</a>；本文图片均为同�
   
 
 
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    function isExpandAllEnabled() {
-      return CONFIG.toc && CONFIG.toc.expand_all === true;
-    }
-    function expandAllToc() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
-    }
-    function updateTocToggle($li, $childList) {
-      var $toggle = $li.children('.toc-toggle');
-      if ($toggle.length === 0) { return; }
-      var collapsed = $childList.hasClass('tocbot-is-collapsed');
-      $toggle
-        .toggleClass('toc-toggle-collapsed', collapsed)
-        .toggleClass('toc-toggle-expanded', !collapsed);
-    }
-    function bindTocToggle() {
-      if (!isExpandAllEnabled()) { return; }
-      jQuery('#toc-body .toc-list-item').each(function() {
-        var $li = jQuery(this);
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) {
-          if ($li.children('.toc-toggle').length === 0) {
-            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
-          }
-          return;
-        }
-
-        if ($li.children('.toc-toggle').length === 0) {
-          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
-        }
-        updateTocToggle($li, $childList);
-      });
-      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var $li = jQuery(this).parent('.toc-list-item');
-        var $childList = $li.children('ol');
-        if ($childList.length === 0) { return; }
-        $childList.toggleClass('tocbot-is-collapsed');
-        updateTocToggle($li, $childList);
-      });
-      if (!window.__tocToggleObserver) {
-        window.__tocToggleObserver = new MutationObserver(function(mutations) {
-          mutations.forEach(function(mutation) {
-            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
-            var $list = jQuery(mutation.target);
-            var $li = $list.parent('.toc-list-item');
-            if ($li.length === 0) { return; }
-            updateTocToggle($li, $list);
-          });
-        });
-        jQuery('#toc-body ol').each(function() {
-          window.__tocToggleObserver.observe(this, { attributes: true });
-        });
-      }
-    }
-    var tocConfig = Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc);
-    if (isExpandAllEnabled()) {
-      tocConfig.collapseDepth = 6;
-    }
-    window.tocbot.init(tocConfig);
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-    expandAllToc();
-    bindTocToggle();
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-        expandAllToc();
-        bindTocToggle();
-      }
-    });
-  });
-</script>
 
 
   <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
